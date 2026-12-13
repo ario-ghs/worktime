@@ -13,23 +13,23 @@ A simple time-tracking app for Android phones, in German and English. It records
 ## Features
 
 - **Clock in / out with one tap:** clock in, start break, start lunch, back to work, finish & go home
-- **Daily total:** counted working time and real time at work, shown live and when you finish the day
-- **Fixed hours with tolerance (GST):** set start and end time for each weekday (e.g. Mon–Thu 08:00–16:00, Fri 08:00–14:30); the daily target, overtime start and weekly total follow this schedule and a daily tolerance (± minutes). Arriving or leaving inside the tolerance counts as the fixed time; later arrival or earlier leaving is collected, and up to a monthly allowance (e.g. 60 min) nothing is deducted. Overtime counts from the end time once you stay longer than a set number of minutes (e.g. 30). The report header shows the hours, tolerance, overtime rule and the month's lateness, and each day lists late arrival, early leaving or overtime automatically
-- **Counting rules (GST, alternative):** breaks are not deducted from working time, and a day is counted as the daily target (8 h) unless you stayed more than 1 hour longer; the real time is always shown next to it. Both rules can be switched off in the profile
-- **Daily note:** a note field on the Today screen, for example the reason for overtime; it appears in the monthly report, Excel and PDF
-- **Rules page:** a "Rules" tab explains in plain German or English how working time is counted (daily target, breaks, rounding, absences, overtime balance, Working Time Act notices), with worked examples; it follows the profile settings automatically
-- **Automatic updates:** the app checks for a new version every day from 10:00 and reloads itself when it is not in use; the version is shown on the Today screen and in the profile
+- **Working hours per weekday:** set start and end time for each weekday (e.g. Mon–Thu 08:00–16:00, Fri 08:00–14:30); daily targets and the weekly total come only from this schedule
+- **Float window:** arrive and leave within a window (default 30 min). Flexitime: the daily target must be worked in full inside the window; tolerance: arriving and leaving inside the windows counts as the full day
+- **Missing time per day:** arriving after the window, leaving early or too few hours is missing time. Each day is counted on its own
+- **Day page and applications:** tap a day to see clock-in/out and all applications below it. Leave applications (vacation, boss approval or sick; from–to or whole day) cover missing time so the day counts in full; overtime applications (from–to, reason) count only when approved by the boss. Status: submitted → approved
+- **Monthly grace:** up to 2 h of open missing time per month is not deducted (adjustable); the rest is unpaid
+- **Vacation account:** from 1 January, entitlement plus carry-over minus whole days and vacation hours
+- **Monthly report:** target for the whole month, counted so far, still to work, unpaid time, approved overtime, sick days and vacation; weekends grey, public holidays red with their name, a red ! for days with open missing time
+- **Rules page:** explains in plain German or English how working time is counted, with worked examples; it follows the profile settings automatically
+- **Automatic updates:** the app checks for a new version every day from 10:00 and reloads itself when it is not in use
 - **Break plan with reminders:** for example 10:00 break (15 min), 12:00 lunch (30 min), 14:00 break (15 min), with a countdown and a "break is over" notice
-- **Overtime:** target hours from your contract, daily difference and running overtime balance
-- **Absences:** vacation, sick days, time off in lieu, and public holidays for each German state
-- **Working Time Act checks (ArbZG):** warnings for short breaks, more than 10 hours a day and less than 11 hours rest
+- **Public holidays** for each German state; Christmas Eve and New Year's Eve shown as a hint
+- **Working Time Act checks (ArbZG):** notices for short breaks, more than 10 hours a day and less than 11 hours rest, shown on the day page
 - **Reminders:** "forgot to clock out?" in the evening, a prompt to fix the previous day, and a weekly backup reminder
 - **Night shifts:** shifts that run past midnight are counted correctly
-- **User profiles:** photo, employee number, position, department, contract type, weekly hours, working days and vacation days; several users on one phone, each with their own data
-- **Monthly report:** weekly totals, missing days highlighted, vacation and sick-day counts
-- **Excel export:** bilingual German/English timesheet with company logo, employee and contract details, monthly summary, weekly totals and signature fields, set up for printing on A4 landscape
-- **PDF timesheet:** the same report as a one-page A4 PDF with logo, summary, weekly totals and signature fields
-- **Send to supervisor:** share the PDF directly through email, WhatsApp or any other app. The Excel file is saved to Downloads and can be attached from there
+- **User profiles:** photo, employee number, position, department, contract and vacation days; several users on one phone, each with their own data
+- **Excel and PDF timesheet:** bilingual German/English with company logo, monthly summary, weekly totals, a list of all applications with status, and signature fields, set up for A4 landscape
+- **Send to supervisor:** share the PDF directly through email, WhatsApp or any other app. The Excel file is saved to Downloads
 - **Backup and restore:** save all data as a file and load it again, for example on a new phone
 
 ## Changelog
