@@ -5,9 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Arbeitszeit · Work time</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#16191a"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:'Schibsted Grotesk';font-style:normal;font-display:swap;font-weight:400;src:url(fonts/schibsted-grotesk-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Schibsted Grotesk';font-style:normal;font-display:swap;font-weight:400;src:url(fonts/schibsted-grotesk-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Schibsted Grotesk';font-style:normal;font-display:swap;font-weight:600;src:url(fonts/schibsted-grotesk-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Schibsted Grotesk';font-style:normal;font-display:swap;font-weight:600;src:url(fonts/schibsted-grotesk-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Schibsted Grotesk';font-style:normal;font-display:swap;font-weight:800;src:url(fonts/schibsted-grotesk-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Schibsted Grotesk';font-style:normal;font-display:swap;font-weight:800;src:url(fonts/schibsted-grotesk-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
 /* VOICE: calm, practical, a tool used every day at the door of the workplace
    IDEA: the punch card by the gate, with the employee's own file behind it
    PICTURE: live clock and big stamp buttons; month sheet; personnel file with photo
@@ -55,6 +60,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .t{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
 .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px;text-align:center}
 .sum b{display:block;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}.sum span{font-size:13px;color:var(--mute)}
+.chk{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;margin:8px 0;cursor:pointer;line-height:1.4}.chk input{margin:0}
+.ev select{min-width:0;text-overflow:ellipsis}
+.kpi span,.sum span{overflow-wrap:anywhere;hyphens:auto}
 .rules{margin:0;padding-inline-start:20px}.rules li{margin:0 0 12px;line-height:1.5}.rules li b{display:block}
 .warns{margin:10px 0 0;padding:0;list-style:none}.warns li{color:var(--bad);font-size:14px;padding:3px 0}.warns li::before{content:"⚠ "}
 input,select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%}
@@ -73,7 +81,7 @@ tr.wk td{font-weight:800;background:var(--accSoft);font-size:13px}
 .badge{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--accSoft);white-space:nowrap}
 .badge.miss{background:var(--bad);color:#fff}
 .kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.kpi div{background:var(--bg);border-radius:10px;padding:10px;text-align:center}.kpi b{display:block;font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap}.kpi span{font-size:12px;color:var(--mute)}
+.kpi div{background:var(--bg);border-radius:10px;padding:10px;text-align:center}.kpi b{display:block;font-size:clamp(14px,4.6vw,19px);font-variant-numeric:tabular-nums;white-space:nowrap}.kpi span{font-size:12px;color:var(--mute)}
 @media(max-width:600px){.hide-s{display:none}table{font-size:13px}}
 .note{font-size:13px;color:var(--mute);margin-top:8px}
 .nav{position:fixed;inset:auto 0 0 0;background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);z-index:4;padding-bottom:env(safe-area-inset-bottom)}
@@ -126,13 +134,13 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 
 /* ---------- state ---------- */
 let S={ui:'de',cur:null,users:{}};
-const APP_VER='1.5.1';
+const APP_VER='1.6';
 let view='today',buzzed=new Set(),swReg=null;
 const T=(de,en)=>S.ui==='en'?en:de;
 const LOC=()=>S.ui==='en'?'en-GB':'de-DE';
 const defProfile=()=>({first:'',last:'',photo:'',empNo:'',position:'',dept:'',company:'GST Elektro',supervisor:'',email:'',
   contract:'full',term:'unlimited',startDate:'',weekly:40,workdays:[1,2,3,4,5],vacYear:30,vacCarry:0,otOpen:0,trackFrom:'',
-  state:'HH',remindOut:'18:30',plan:[{at:'10:00',t:'break',min:15},{at:'12:00',t:'lunch',min:30},{at:'14:00',t:'break',min:15}],lastBackup:0,breaksPaid:true,roundTarget:true,roundTol:60,fixedMode:true,fixStart:'08:00',fixEnd:'16:00',sched:{1:{s:'08:00',e:'16:00'},2:{s:'08:00',e:'16:00'},3:{s:'08:00',e:'16:00'},4:{s:'08:00',e:'16:00'},5:{s:'08:00',e:'14:30'},6:{s:'08:00',e:'12:00'},0:{s:'08:00',e:'12:00'}},tolDay:15,tolMonth:60,otAfter:30});
+  state:'HH',remindOut:'18:30',plan:[{at:'10:00',t:'break',min:15},{at:'12:00',t:'lunch',min:30},{at:'14:00',t:'break',min:15}],lastBackup:0,breaksPaid:true,roundTarget:true,roundTol:60,fixedMode:true,targetFrom:'plan',otEarly:false,fixStart:'08:00',fixEnd:'16:00',sched:{1:{s:'08:00',e:'16:00'},2:{s:'08:00',e:'16:00'},3:{s:'08:00',e:'16:00'},4:{s:'08:00',e:'16:00'},5:{s:'08:00',e:'14:30'},6:{s:'08:00',e:'12:00'},0:{s:'08:00',e:'12:00'}},tolDay:15,tolMonth:60,otAfter:30});
 function newUser(first,last){const id=uid();S.users[id]={id,profile:Object.assign(defProfile(),{first:first||'',last:last||'',trackFrom:keyOf(new Date())}),days:{}};return id}
 function load(){
   try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o&&o.users){S=o}}catch(e){}
@@ -211,9 +219,9 @@ const fixedOn=()=>!!P().fixedMode;
 const DN=[['So','Su'],['Mo','Mon'],['Di','Tue'],['Mi','Wed'],['Do','Thu'],['Fr','Fri'],['Sa','Sat']];
 function schedOf(k){const p=P(),wd=typeof k==='number'?k:parseKey(k).getDay(),x=p.sched&&p.sched[wd];return x&&x.s&&x.e&&toMin(x.e)>toMin(x.s)?x:{s:p.fixStart||'08:00',e:p.fixEnd||'16:00'}}
 const planMin=()=>P().plan.reduce((a,x)=>a+(+x.min||0),0);
-function targetWd(wd){if(!fixedOn())return dailyTarget();const x=schedOf(wd);return Math.max(0,toMin(x.e)-toMin(x.s)-(P().breaksPaid?0:planMin()))}
+function targetWd(wd){if(!fixedOn()||P().targetFrom==='contract')return dailyTarget();const x=schedOf(wd);return Math.max(0,toMin(x.e)-toMin(x.s)-(P().breaksPaid?0:planMin()))}
 const targetFor=k=>targetWd(parseKey(k).getDay());
-const weekMin=()=>fixedOn()?[1,2,3,4,5,6,0].filter(d=>P().workdays.includes(d)).reduce((a,d)=>a+targetWd(d),0):Math.round((+P().weekly||0)*60);
+const weekMin=()=>fixedOn()&&P().targetFrom!=='contract'?[1,2,3,4,5,6,0].filter(d=>P().workdays.includes(d)).reduce((a,d)=>a+targetWd(d),0):Math.round((+P().weekly||0)*60);
 function schedText(de){const days=[1,2,3,4,5,6,0].filter(d=>P().workdays.includes(d)),g=[];
   for(const d of days){const x=schedOf(d),t=x.s+'–'+x.e,l=g[g.length-1];if(l&&l.t===t&&[1,2,3,4,5,6,0].indexOf(d)===[1,2,3,4,5,6,0].indexOf(l.last)+1){l.last=d}else g.push({first:d,last:d,t})}
   const n=d=>de?DN[d][0]:T(DN[d][0],DN[d][1]);return g.map(x=>(x.first===x.last?n(x.first):n(x.first)+'–'+n(x.last))+' '+x.t).join(', ')}
@@ -221,8 +229,8 @@ function schedText(de){const days=[1,2,3,4,5,6,0].filter(d=>P().workdays.include
    leaving more than otAfter minutes after the end time counts as overtime from the end time */
 function fixDay(c,k){const p=P(),sc=schedOf(k),S0=toMin(sc.s),E0=toMin(sc.e),X=+p.tolDay||0,OT=+p.otAfter||0;
   if(c.startM===null)return null;const done=c.state==='done',inM=c.startM,outM=c.startM+c.gross;
-  const effIn=inM<=S0+X?S0:inM,late=inM>S0+X?inM-S0:0;let effOut=outM,early=0,ot=0;
-  if(done){if(outM<E0-X){early=E0-outM}else if(outM<=E0+OT){effOut=E0}else{ot=outM-E0}}
+  const otIn=p.otEarly&&inM<S0-OT?S0-inM:0,effIn=otIn?inM:inM<=S0+X?S0:inM,late=inM>S0+X?inM-S0:0;let effOut=outM,early=0,ot=otIn;
+  if(done){if(outM<E0-X){early=E0-outM}else if(outM<=E0+OT){effOut=E0}else{ot+=outM-E0}}
   const brk=p.breaksPaid?0:(c.brk+c.lunch);
   return {effIn,effOut,late,early,ot,done,counted:Math.max(0,effOut-effIn-brk)}}
 function rawFix(k){const d=D()[k];if(!d||!d.ev||!d.ev.length||(d.type&&d.type!=='work')||!isWorkday(k))return null;const c=calc(k);return c.state==='done'?fixDay(c,k):null}
@@ -301,11 +309,11 @@ function renderToday(){
     else{const msg=T('Pause vorbei – '+(-left)+' Min. überzogen','Break is over – '+(-left)+' min over');alerts.push(`<div class="alert bad">${msg}</div>`);notify(k+'over'+last.at,msg)}
   }
   if((st==='work'||st==='break'||st==='lunch')&&nowM>=toMin(p.remindOut)&&c.startM!==null&&c.startM<toMin(p.remindOut)){const msg=T('Noch eingestempelt – Feierabend vergessen?','Still clocked in – forgot to clock out?');alerts.push(`<div class="alert info">${msg}</div>`);notify(k+'remind',msg)}
-  if(st==='done')alerts.push(`<div class="alert good">${T('Feierabend! Heute gezählt: ','Done! Counted today: ')}<b>${fmt(i.ist)}</b> (${T('real','actual')} ${fmt(i.real)}) · ${T('Saldo','Balance')} ${fmtS(i.diff)}</div>`);
+  if(st==='done')alerts.push(`<div class="alert good">${T('Feierabend! Heute gezählt: ','Done! Counted today: ')}<b>${fmt(i.ist)}</b> (${T('real','actual')} ${fmt(i.real)}) · ${i.diff>0?T('Mehrstunden heute','Extra hours today')+' '+fmtS(i.diff):i.diff<0?T('Minusstunden heute','Missing hours today')+' '+fmtS(i.diff):T('Sollzeit genau erfüllt','Target met exactly')}</div>`);
   if(now.getDay()===5&&Date.now()-(p.lastBackup||0)>6*864e5)alerts.push(`<div class="alert info">${T('Freitag: Zeit für eine Sicherung.','Friday: time for a backup.')}<br><button class="small" data-act="backup">${T('Sicherung speichern','Save backup')}</button></div>`);
   const w=warnings(k);
   const notifBtn=('Notification' in window)&&Notification.permission!=='granted'?`<div class="row" style="justify-content:center;margin-top:10px"><button class="small" data-act="notif">${Notification.permission==='denied'?T('Benachrichtigungen blockiert – in den Einstellungen erlauben','Notifications blocked – allow in settings'):T('Benachrichtigungen aktivieren','Turn on notifications')}</button></div>`:'';
-  const cnt=i.type==='work'?i.ist:c.work,overNote=i.type==='work'&&!i.note&&(i.fx?i.fx.ot>0:i.real>i.target+(+P().roundTol||60)&&i.target>0);
+  const wk=weekStats(k),bal=balance(t),cnt=i.type==='work'?i.ist:c.work,overNote=i.type==='work'&&!i.note&&(i.fx?i.fx.ot>0:i.real>i.target+(+P().roundTol||60)&&i.target>0);
   $('view').innerHTML=`
   <p class="sync">${T('Auf diesem Handy gespeichert','Saved on this phone')}${k!==t?' · '+T('Nachtschicht von gestern','Night shift from yesterday'):''}</p>
   <section class="card">
@@ -336,10 +344,11 @@ function renderToday(){
     ${overNote?`<div class="alert">${i.fx?T('Überstunden – bitte den Grund als Bemerkung eintragen.','Overtime – please add the reason as a note.'):T('Mehr als '+fmt(+P().roundTol||60)+' Std. über dem Soll – bitte den Grund als Bemerkung eintragen.','More than '+fmt(+P().roundTol||60)+' h over target – please add the reason as a note.')}</div>`:''}
     <div class="f" style="margin-top:12px"><label for="t-note">${T('Bemerkung (z. B. Grund für Überstunden, erscheint im Bericht)','Note (e.g. reason for overtime, shown in the report)')}</label><input id="t-note" data-tnote="${k}" value="${esc(i.note)}" placeholder="${T('z. B. Kundentermin, Notdienst …','e.g. customer appointment, emergency call …')}"></div>
     <div class="sum">
-      <div><b>${fmt(i.target)}</b><span>${T('Soll','Target')}</span></div>
-      <div><b class="${i.diff>=0?'pos':'neg'}">${fmtS(i.type==='work'||i.type?i.diff:0)}</b><span>${T('Differenz','Difference')}</span></div>
-      <div><b class="${balance(t)>=0?'pos':'neg'}">${fmtS(balance(t))}</b><span>${T('Überstunden-Saldo','Overtime balance')}</span></div>
+      <div><b>${fmt(i.target)}</b><span>${T('Sollzeit heute','Target today')}</span></div>
+      <div><b>${fmt(i.type?i.ist:0)}</b><span>${T('Gezählt heute','Counted today')}${i.type==='work'&&c.state!=='done'?' '+T('(bisher)','(so far)'):''}</span></div>
+      <div><b>${fmt(wk.ist)}</b><span>${T('Diese Woche von','This week of')} ${fmt(wk.soll)}</span></div>
     </div>
+    <p class="note" style="text-align:center;margin-top:10px">${T('Überstundenkonto','Overtime account')}: <b class="${bal>=0?'pos':'neg'}">${fmtS(bal)} ${T('Std.','h')}</b><br>${T('alle Mehr- und Minusstunden seit','all extra and missing hours since')} ${P().trackFrom?parseKey(P().trackFrom).toLocaleDateString(LOC()):''}</p>
   </section>
   <p class="note" style="text-align:center">${T('Version','Version')} ${APP_VER}</p>`;
 }
@@ -360,7 +369,10 @@ function fixText(x,bi){const f=x.fx;if(!f||!f.done)return '';const L=[];
   if(f.late)L.push((bi?'Verspätung / Late ':T('Verspätung ','Late '))+fmt(f.late));
   if(f.early)L.push((bi?'Früher gegangen / Left early ':T('Früher gegangen ','Left early '))+fmt(f.early));
   if(f.late+f.early)L.push(f.forgiven>=f.late+f.early?(bi?'toleriert / tolerated':T('toleriert','tolerated')):(f.forgiven?(bi?'davon toleriert / tolerated ':T('davon toleriert ','tolerated '))+fmt(f.forgiven):(bi?'abgezogen / deducted':T('abgezogen','deducted'))));
-  if(f.ot)L.push((bi?'Überstunden / Overtime ':T('Überstunden ','Overtime '))+fmt(f.ot));return L.join(', ')}
+  if(f.ot&&x.diff>0)L.push((bi?'Überstunden / Overtime ':T('Überstunden ','Overtime '))+fmt(Math.min(f.ot,x.diff)));return L.join(', ')}
+function weekStats(k){const d=parseKey(k),mon=addDays(k,-((d.getDay()+6)%7));let soll=0,ist=0;
+  for(let j=0;j<7;j++){const dk=addDays(mon,j),x=dayInfo(dk);if(dk<P().trackFrom)continue;soll+=x.target;if(dk<=k&&(x.counted||dk===k))ist+=x.type?x.ist:0}
+  return {soll,ist}}
 function monthStats(m){
   const rows=monthRows(m);let soll=0,ist=0,diff=0,work=0,vac=0,sick=0,miss=0,brk=0,gross=0,late=0,forg=0,ot=0;
   for(const r of rows){if(!r.counted)continue;soll+=r.target;ist+=r.ist;diff+=r.diff;if(r.type==='work'&&r.c.work>0){work++;brk+=r.c.brk+r.c.lunch;gross+=r.c.gross}if(r.type==='vac'&&r.wd)vac++;if(r.type==='sick'&&r.wd)sick++;if(r.missing)miss++;if(r.fx&&r.fx.done){late+=r.fx.late+r.fx.early;forg+=r.fx.forgiven;ot+=r.fx.ot}}
@@ -374,14 +386,14 @@ function renderMonth(){
   let html='';
   for(const g of groups){
     const has=g.soll||g.ist,d=g.ist-g.soll;
-    html+=`<tr class="wk"><td colspan="2">${T('KW','Week')} ${g.w}</td><td class="num hide-s">${has?fmt(g.soll):''}</td><td class="num hide-s">${g.real?fmt(g.real):''}</td><td class="num">${has?fmt(g.ist):''}</td><td class="num ${d>=0?'pos':'neg'}">${has?fmtS(d):''}</td></tr>`;
+    html+=`<tr class="wk"><td colspan="2">${T('KW','Week')} ${g.w}</td><td class="num hide-s">${has?fmt(g.soll):''}</td><td class="num">${g.real?fmt(g.real):''}</td><td class="num">${has?fmt(g.ist):''}</td><td class="num ${d>=0?'pos':'neg'}">${has?fmtS(d):''}</td></tr>`;
     for(const r of g.rows){
       const dt=parseKey(r.k),we=!r.wd;
       const badge=r.missing?`<span class="badge miss">${T('fehlt','missing')}</span>`:r.type&&r.type!=='work'?`<span class="badge">${typeName(r.type)}</span>`:'';
       const warn=warnings(r.k).length?' ⚠':'';
       html+=`<tr class="d${we?' we':''}" data-act="edit" data-d="${r.k}"><td>${dt.toLocaleDateString(LOC(),{weekday:'short',day:'2-digit',month:'2-digit'})}</td>
-        <td>${r.type==='work'&&r.c.start?r.c.start+'–'+(r.c.end||'…'):''} ${badge}${warn}${r.fx&&r.fx.done&&(r.fx.late||r.fx.early)?` <span class="badge${r.fx.forgiven>=r.fx.late+r.fx.early?'':' miss'}" title="${esc(fixText(r,false))}">${r.fx.late?T('spät','late')+' '+fmt(r.fx.late):T('früher','early')+' '+fmt(r.fx.early)}</span>`:''}${r.fx&&r.fx.ot?` <span class="badge">${T('ÜS','OT')} +${fmt(r.fx.ot)}</span>`:''}${r.note?` <span class="badge" title="${esc(r.note)}">${T('Notiz','Note')}</span>`:''}</td>
-        <td class="num hide-s">${r.target?fmt(r.target):''}</td><td class="num hide-s">${r.real?fmt(r.real):''}</td><td class="num"><b>${r.type||r.missing?fmt(r.ist):''}</b></td>
+        <td>${r.type==='work'&&r.c.start?r.c.start+'–'+(r.c.end||'…'):''} ${badge}${warn}${r.fx&&r.fx.done&&(r.fx.late||r.fx.early)?` <span class="badge${r.fx.forgiven>=r.fx.late+r.fx.early?'':' miss'}" title="${esc(fixText(r,false))}">${[r.fx.late?T('spät','late')+' '+fmt(r.fx.late):'',r.fx.early?T('früher','early')+' '+fmt(r.fx.early):''].filter(Boolean).join(', ')}</span>`:''}${r.fx&&r.fx.ot&&r.diff>0?` <span class="badge">${T('ÜS','OT')} +${fmt(Math.min(r.fx.ot,r.diff))}</span>`:''}${r.note?` <span class="badge" title="${esc(r.note)}">${T('Notiz','Note')}</span>`:''}</td>
+        <td class="num hide-s">${r.target?fmt(r.target):''}</td><td class="num">${r.real?fmt(r.real):''}</td><td class="num"><b>${(r.type&&r.type!=='hol')||r.missing?fmt(r.ist):''}</b></td>
         <td class="num ${r.diff>=0?'pos':'neg'}">${r.counted&&(r.type||r.missing||r.target)&&(r.diff!==0)?fmtS(r.diff):''}</td></tr>`;
     }
   }
@@ -389,16 +401,17 @@ function renderMonth(){
   <section class="card">
     <div class="row between"><h2 style="margin:0">${T('Monatsbericht','Monthly report')}</h2><input type="month" id="month" value="${month}" style="width:auto"></div>
     <div class="kpi" style="margin-top:12px">
-      <div><b>${fmt(s.ist)}</b><span>${T('Gezählt','Counted')}</span></div>
-      <div><b>${fmt(s.soll)}</b><span>${T('Soll','Target')}</span></div>
-      <div><b class="${s.diff>=0?'pos':'neg'}">${fmtS(s.diff)}</b><span>${T('Differenz','Difference')}</span></div>
-      <div><b class="${s.bal>=0?'pos':'neg'}">${fmtS(s.bal)}</b><span>${T('Saldo gesamt','Total balance')}</span></div>
-      <div><b>${s.vac} / ${s.vacLeft}</b><span>${T('Urlaub / Rest','Vacation / left')}</span></div>${fixedOn()?`<div><b class="${s.late>s.forg?'neg':''}">${fmt(s.late)} / ${fmt(+P().tolMonth||0)}</b><span>${T('Verspätung / Toleranz','Late / allowance')}</span></div>`:''}
+      <div><b>${fmt(s.ist)}</b><span>${T('Gezählt (Monat)','Counted (month)')}</span></div>
+      <div><b>${fmt(s.soll)}</b><span>${T('Sollzeit (Monat)','Target (month)')}</span></div>
+      <div><b class="${s.diff>=0?'pos':'neg'}">${fmtS(s.diff)}</b><span>${T('Mehr-/ Minusstunden','Over-/ undertime')}</span></div>
+      <div><b class="${s.bal>=0?'pos':'neg'}">${fmtS(s.bal)}</b><span>${T('Überstunden&shy;konto','Overtime account')}</span></div>
+      <div><b>${s.vac} / ${s.vacLeft}</b><span>${T('Urlaub genommen / übrig','Vacation taken / left')}</span></div>${fixedOn()?`<div><b class="${s.late>s.forg?'neg':''}">${fmt(s.late)}</b><span>${T('Verspätung (Toleranz '+fmt(+P().tolMonth||0)+')','Late (allowance '+fmt(+P().tolMonth||0)+')')}</span></div>`:''}
       <div><b>${s.sick}</b><span>${T('Krankheitstage','Sick days')}</span></div>
     </div>
     ${s.miss?`<div class="alert bad">${T(s.miss+' Arbeitstag(e) ohne Eintrag – bitte nachtragen','Missing entries on '+s.miss+' workday(s) – please fill in')}</div>`:''}
+    <p class="note">${T('Sollzeit = Stunden, die laut Arbeitszeitplan erreicht werden müssen. Mehr-/Minusstunden = Gezählt minus Sollzeit. Überstundenkonto = alle Mehr- und Minusstunden seit Beginn der Erfassung.','Target = hours to reach according to the schedule. Over-/undertime = counted minus target. Overtime account = all extra and missing hours since tracking started.')}</p>
     <div style="overflow-x:auto;margin-top:10px"><table>
-      <thead><tr><th>${T('Tag','Day')}</th><th>${T('Zeit','Time')}</th><th class="num hide-s">${T('Soll','Target')}</th><th class="num hide-s">${T('Real','Actual')}</th><th class="num">${T('Gezählt','Counted')}</th><th class="num">+/−</th></tr></thead>
+      <thead><tr><th>${T('Tag','Day')}</th><th>${T('Zeit','Time')}</th><th class="num hide-s">${T('Sollzeit','Target')}</th><th class="num">${T('Real','Actual')}</th><th class="num">${T('Gezählt','Counted')}</th><th class="num">${T('Mehr/ Minus','Over/ under')}</th></tr></thead>
       <tbody>${html}</tbody></table></div>
     <p class="note">${T('Tag antippen zum Bearbeiten: Zeiten, Urlaub, Krank, Freizeitausgleich, Bemerkung.','Tap a day to edit: times, vacation, sick, time off in lieu, note.')}</p>
   </section>
@@ -433,7 +446,7 @@ function openEditor(k){
    <div class="lbl" style="margin-bottom:6px">${T('Zeiten (+1 = nach Mitternacht)','Times (+1 = after midnight)')}</div>
    <div id="d-evs">${sorted(d.ev).map(evRow).join('')}</div>
    <button class="small" id="d-add">+ ${T('Eintrag','Entry')}</button>
-   <div class="f" style="margin-top:12px"><label for="d-note">${T('Bemerkung (erscheint in Excel)','Note (shown in Excel)')}</label><input id="d-note" value="${esc(d.note||'')}"></div>
+   <div class="f" style="margin-top:12px"><label for="d-note">${T('Bemerkung (erscheint im Bericht)','Note (shown in the report)')}</label><input id="d-note" value="${esc(d.note||'')}"></div>
    <div class="row between" style="margin-top:14px"><button class="small danger" id="d-del">${T('Ganzen Tag löschen','Delete whole day')}</button>
    <div class="row"><button class="small" id="d-cancel">${T('Abbrechen','Cancel')}</button><button class="small primary" id="d-save">${T('Speichern','Save')}</button></div></div>`;
   $('dlg').classList.add('on');
@@ -474,12 +487,12 @@ function renderRulesFixed(){
     <p class="note" style="margin:0 0 14px">${T('Diese Seite zeigt die Regeln, nach denen die App die Arbeitszeit zählt. Sie passt sich automatisch an die Einstellungen im Profil an.','This page shows the rules the app uses to count working time. It follows the settings in the profile automatically.')}</p>
     <ol class="rules">
       <li><b>${T('Feste Arbeitszeiten','Fixed working hours')}</b>${days.map(d=>{const x=schedOf(d);return `${T(DN[d][0],DN[d][1])} ${x.s}–${x.e} (${fmt(targetWd(d))} ${T('Std.','h')})`}).join('<br>')}<br>${T('Wochensumme','Weekly total')}: <b style="display:inline">${fmt(weekMin())} ${T('Std.','h')}</b></li>
-      <li><b>${T('Tägliche Toleranz: ±','Daily tolerance: ±')}${X} ${T('Min.','min')}</b>${T('Kommen und Gehen bis '+X+' Min. vor oder nach der festen Zeit des Tages zählt als die feste Zeit. Beispiel '+DN[d0][0]+': Kommen zwischen '+clk(S0-X)+' und '+clk(S0+X)+' zählt als '+sc.s+', Gehen zwischen '+clk(E0-X)+' und '+clk(E0+OT)+' zählt als '+sc.e+'. Früheres Kommen zählt ebenfalls ab der festen Zeit.','Arriving and leaving up to '+X+' min before or after the day\'s fixed time counts as the fixed time. Example '+DN[d0][1]+': arriving between '+clk(S0-X)+' and '+clk(S0+X)+' counts as '+sc.s+', leaving between '+clk(E0-X)+' and '+clk(E0+OT)+' counts as '+sc.e+'. Arriving earlier also counts from the fixed time.')}</li>
+      <li><b>${T('Tägliche Toleranz: ±','Daily tolerance: ±')}${X} ${T('Min.','min')}</b>${T('Kommen und Gehen bis '+X+' Min. vor oder nach der festen Zeit des Tages zählt als die feste Zeit. Beispiel '+DN[d0][0]+': Kommen zwischen '+clk(S0-X)+' und '+clk(S0+X)+' zählt als '+sc.s+', Gehen zwischen '+clk(E0-X)+' und '+clk(E0+OT)+' zählt als '+sc.e+'. '+(p.otEarly?'Wer mehr als '+OT+' Min. vor Arbeitsbeginn kommt, bekommt die frühere Zeit als Überstunden gezählt.':'Früheres Kommen zählt ebenfalls ab der festen Zeit.'),'Arriving and leaving up to '+X+' min before or after the day\'s fixed time counts as the fixed time. Example '+DN[d0][1]+': arriving between '+clk(S0-X)+' and '+clk(S0+X)+' counts as '+sc.s+', leaving between '+clk(E0-X)+' and '+clk(E0+OT)+' counts as '+sc.e+'. '+(p.otEarly?'Arriving more than '+OT+' min before the start time counts the earlier time as overtime.':'Arriving earlier also counts from the fixed time.'))}</li>
       <li><b>${T('Verspätung und früheres Gehen','Late arrival and leaving early')}</b>${T('Kommen nach dem Toleranzfenster oder Gehen davor wird minutengenau gesammelt. Bis '+fmt(M)+' Std. pro Monat wird davon nichts abgezogen (Monatskontingent). Was darüber hinausgeht, wird von der Arbeitszeit abgezogen.','Arriving after the tolerance window or leaving before it is collected to the minute. Up to '+fmt(M)+' h per month nothing is deducted (monthly allowance). Anything above that is deducted from working time.')}</li>
       <li><b>${T('Überstunden','Overtime')}</b>${T('Wer mehr als '+OT+' Min. nach dem Arbeitsende des Tages geht, bekommt die Zeit ab dem Arbeitsende als Überstunden gezählt (z. B. '+DN[d0][0]+' ab '+sc.e+(dOther!==undefined?', '+DN[dOther][0]+' ab '+schedOf(dOther).e:'')+'). Bitte den Grund als Bemerkung eintragen.','Leaving more than '+OT+' min after the day\'s end time counts the time from the end time as overtime (e.g. '+DN[d0][1]+' from '+sc.e+(dOther!==undefined?', '+DN[dOther][1]+' from '+schedOf(dOther).e:'')+'). Please add the reason as a note.')}</li>
       <li><b>${T('Pausen','Breaks')}</b>${p.breaksPaid?T('werden nicht abgezogen.','are not deducted.'):T('werden von der gezählten Zeit abgezogen.','are deducted from the counted time.')}</li>
       <li><b>${T('Reale Zeit','Actual time')}</b>${T('Kommen, Gehen und Pausen werden immer minutengenau gespeichert und stehen im Bericht in der Spalte „Real“. So bleibt alles nachvollziehbar.','Clock-in, clock-out and breaks are always saved to the minute and appear in the report in the “Actual” column, so everything stays traceable.')}</li>
-      <li><b>${T('Urlaub und Krankheit','Vacation and sick days')}</b>${T('zählen wie ein normaler Arbeitstag mit dem Tagessoll des jeweiligen Tages (z. B. 8:00 oder 6:30). Freizeitausgleich zählt 0 Std. und wird vom Überstunden-Saldo abgezogen.','count like a normal working day with that day\'s target (e.g. 8:00 or 6:30). Time off in lieu counts 0 h and is taken from the overtime balance.')}</li>
+      <li><b>${T('Urlaub und Krankheit','Vacation and sick days')}</b>${T('zählen wie ein normaler Arbeitstag mit dem Tagessoll des jeweiligen Tages (z. B. 8:00 oder 6:30). Freizeitausgleich zählt 0 Std. und wird vom Überstundenkonto abgezogen.','count like a normal working day with that day\'s target (e.g. 8:00 or 6:30). Time off in lieu counts 0 h and is taken from the overtime account.')}</li>
       <li><b>${T('Gesetzliche Feiertage','Public holidays')}</b>${T('richten sich nach dem Bundesland im Profil. An einem Feiertag gibt es kein Soll (0 Std.), das Monatssoll wird also kleiner und es entsteht kein Minus. Wer an einem Feiertag arbeitet, bekommt die ganze Zeit als Überstunden gezählt.','follow the state set in the profile. A public holiday has no target (0 h), so the monthly target gets smaller and nothing is missing. Working on a public holiday counts the whole time as overtime.')}</li>
       <li><b>${T('Hinweise nach Arbeitszeitgesetz','Working Time Act notices')}</b>${T('Die App warnt bei zu kurzen Pausen, mehr als 10 Std. am Tag und weniger als 11 Std. Ruhezeit. Die Warnungen ändern die Berechnung nicht.','The app warns about short breaks, more than 10 h in a day and less than 11 h rest. Warnings do not change the calculation.')}</li>
     </ol>
@@ -513,15 +526,15 @@ function renderRules(){
       <li><b>${T('Pausen','Breaks')}</b>${p.breaksPaid?T('Pausen werden nicht abgezogen. Gezählt wird die Zeit vom Kommen bis zum Gehen.','Breaks are not deducted. The time from clocking in to clocking out is counted.'):T('Pausen werden abgezogen. Gezählt wird nur die Zeit, in der gearbeitet wurde.','Breaks are deducted. Only the time actually worked is counted.')}</li>
       <li><b>${T('Rundung auf das Tagessoll','Rounding to the daily target')}</b>${p.roundTarget?T('Ein Tag mit '+fmt(tg)+' bis '+fmt(tg+tol)+' Std. zählt als '+fmt(tg)+' Std. Wer mehr als '+fmt(tol)+' Std. länger bleibt, bekommt die volle Zeit gezählt und trägt den Grund als Bemerkung ein. Weniger als '+fmt(tg)+' Std. zählen so, wie sie sind.','A day of '+fmt(tg)+' to '+fmt(tg+tol)+' h counts as '+fmt(tg)+' h. If you stay more than '+fmt(tol)+' h longer, the full time is counted and you add the reason as a note. Less than '+fmt(tg)+' h counts as it is.'):T('Es wird immer die tatsächliche Zeit gezählt.','The actual time is always counted.')}</li>
       <li><b>${T('Reale Zeit','Actual time')}</b>${T('Kommen, Gehen und Pausen werden immer minutengenau gespeichert und stehen im Bericht in der Spalte „Real“. So bleibt alles nachvollziehbar.','Clock-in, clock-out and breaks are always saved to the minute and appear in the report in the “Actual” column, so everything stays traceable.')}</li>
-      <li><b>${T('Urlaub und Krankheit','Vacation and sick days')}</b>${T('zählen wie ein normaler Arbeitstag mit dem Tagessoll des jeweiligen Tages (z. B. 8:00 oder 6:30). Freizeitausgleich zählt 0 Std. und wird vom Überstunden-Saldo abgezogen.','count like a normal working day with that day\'s target (e.g. 8:00 or 6:30). Time off in lieu counts 0 h and is taken from the overtime balance.')}</li>
+      <li><b>${T('Urlaub und Krankheit','Vacation and sick days')}</b>${T('zählen wie ein normaler Arbeitstag mit dem Tagessoll des jeweiligen Tages (z. B. 8:00 oder 6:30). Freizeitausgleich zählt 0 Std. und wird vom Überstundenkonto abgezogen.','count like a normal working day with that day\'s target (e.g. 8:00 or 6:30). Time off in lieu counts 0 h and is taken from the overtime account.')}</li>
       <li><b>${T('Gesetzliche Feiertage','Public holidays')}</b>${T('richten sich nach dem Bundesland im Profil. An einem Feiertag gibt es kein Soll (0 Std.), das Monatssoll wird also kleiner und es entsteht kein Minus. Wer an einem Feiertag arbeitet, bekommt die ganze Zeit als Überstunden gezählt.','follow the state set in the profile. A public holiday has no target (0 h), so the monthly target gets smaller and nothing is missing. Working on a public holiday counts the whole time as overtime.')}</li>
-      <li><b>${T('Überstunden-Saldo','Overtime balance')}</b>${T('Summe aller Tagesdifferenzen (Gezählt minus Soll)'+(p.trackFrom?' seit '+parseKey(p.trackFrom).toLocaleDateString(LOC()):'')+', plus der Übertrag aus dem Profil.','Sum of all daily differences (counted minus target)'+(p.trackFrom?' since '+parseKey(p.trackFrom).toLocaleDateString(LOC()):'')+', plus the carry-over from the profile.')}</li>
+      <li><b>${T('Überstundenkonto','Overtime account')}</b>${T('Summe aller Mehr- und Minusstunden (Gezählt minus Sollzeit)'+(p.trackFrom?' seit '+parseKey(p.trackFrom).toLocaleDateString(LOC()):'')+', plus der Übertrag aus dem Profil.','Sum of all daily differences (counted minus target)'+(p.trackFrom?' since '+parseKey(p.trackFrom).toLocaleDateString(LOC()):'')+', plus the carry-over from the profile.')}</li>
       <li><b>${T('Hinweise nach Arbeitszeitgesetz','Working Time Act notices')}</b>${T('Die App warnt bei mehr als 6 Std. Arbeit mit weniger als 30 Min. Pause, bei mehr als 9 Std. mit weniger als 45 Min. Pause, bei mehr als 10 Std. am Tag und bei weniger als 11 Std. Ruhezeit. Die Warnungen ändern die Berechnung nicht.','The app warns about more than 6 h of work with less than 30 min break, more than 9 h with less than 45 min, more than 10 h in a day and less than 11 h rest. Warnings do not change the calculation.')}</li>
     </ol>
   </section>
   <section class="card">
     <h2>${T('Beispiele','Examples')}</h2>
-    <table><thead><tr><th class="num">${T('Real','Actual')}</th><th class="num">${T('Gezählt','Counted')}</th><th class="num">${T('Differenz zum Soll','Difference to target')}</th></tr></thead><tbody>${rows}</tbody></table>
+    <table><thead><tr><th class="num">${T('Real','Actual')}</th><th class="num">${T('Gezählt','Counted')}</th><th class="num">${T('Mehr/Minus','Over/under')}</th></tr></thead><tbody>${rows}</tbody></table>
   </section>
   <section class="card">
     <h2>${T('Spalten im Monatsbericht','Columns in the monthly report')}</h2>
@@ -529,7 +542,7 @@ function renderRules(){
       <li><b>Real</b>${T('Zeit vom Kommen bis zum Gehen'+(p.breaksPaid?'':' ohne Pausen')+'.','Time from clocking in to clocking out'+(p.breaksPaid?'':' without breaks')+'.')}</li>
       <li><b>Soll</b>${T('Tagessoll laut Vertrag.','Daily target from the contract.')}</li>
       <li><b>${T('Gezählt','Counted')}</b>${T('Die Zeit, die nach den Regeln oben angerechnet wird.','The time credited under the rules above.')}</li>
-      <li><b>+/−</b>${T('Gezählt minus Soll. Daraus ergibt sich der Überstunden-Saldo.','Counted minus target. This adds up to the overtime balance.')}</li>
+      <li><b>${T('Mehr/Minus','Over/under')}</b>${T('Gezählt minus Sollzeit des Tages. Alle Tage zusammen ergeben das Überstundenkonto.','Counted minus the day\'s target. All days together make up the overtime account.')}</li>
       <li><b>${T('Bemerkung','Note')}</b>${T('Zum Beispiel der Grund für Überstunden.','For example the reason for overtime.')}</li>
     </ul>
     <p class="note">${T('Die Regeln lassen sich unter Profil → Berechnung ändern.','The rules can be changed under Profile → Calculation.')}</p>
@@ -555,21 +568,25 @@ function renderProfile(){
     <div class="f"><span class="lbl">${T('Arbeitstage','Working days')}</span><div class="chips">${[1,2,3,4,5,6,0].map(d=>`<button data-wd="${d}" aria-pressed="${p.workdays.includes(d)}">${T(days[d],daysE[d])}</button>`).join('')}</div></div>
     <p class="note">${fixedOn()?T('Tagessoll und Wochensumme kommen aus den Arbeitszeiten pro Tag (Berechnung).','Daily targets and weekly total come from the working hours per day (Calculation).'):T('Soll pro Arbeitstag','Target per workday')+': <b>'+fmt(dailyTarget())+'</b>'}</p>
     <div class="grid2">${fld('vacYear',T('Urlaubstage pro Jahr','Vacation days per year'),'number','min="0" max="60" inputmode="numeric"')}${fld('vacCarry',T('Resturlaub Vorjahr','Vacation carried over'),'number','min="0" max="60" inputmode="numeric"')}
-    ${fld('otOpen',T('Überstunden-Übertrag (Std.)','Overtime carried over (h)'),'number','step="0.25" inputmode="decimal"')}${fld('trackFrom',T('Zeiterfassung ab','Tracking since'),'date')}
+    ${fld('otOpen',T('Überstundenkonto-Übertrag (Std.)','Overtime account carried over (h)'),'number','step="0.25" inputmode="decimal"')}${fld('trackFrom',T('Zeiterfassung ab','Tracking since'),'date')}
     ${sel('state',T('Bundesland (Feiertage)','State (public holidays)'),STATES)}${fld('remindOut',T('Erinnerung „Feierabend vergessen?“ ab','"Forgot to clock out?" reminder at'),'time')}</div>
   </section>
   <section class="card">
     <h2>${T('Berechnung','Calculation')}</h2>
-    <label class="row" style="gap:10px;margin:6px 0"><input type="checkbox" data-p="breaksPaid" style="width:22px;height:22px"${p.breaksPaid?' checked':''}> ${T('Pausen nicht von der Arbeitszeit abziehen','Do not deduct breaks from working time')}</label>
-    <label class="row" style="gap:10px;margin:6px 0"><input type="checkbox" data-p="fixedMode" style="width:22px;height:22px"${p.fixedMode?' checked':''}> <b>${T('Feste Arbeitszeiten mit Toleranz','Fixed working hours with tolerance')}</b></label>
+    <label class="chk"><input type="checkbox" data-p="breaksPaid" style="width:22px;height:22px"${p.breaksPaid?' checked':''}> ${T('Pausen nicht von der Arbeitszeit abziehen','Do not deduct breaks from working time')}</label>
+    <label class="chk"><input type="checkbox" data-p="fixedMode" style="width:22px;height:22px"${p.fixedMode?' checked':''}> <b>${T('Feste Arbeitszeiten mit Toleranz','Fixed working hours with tolerance')}</b></label>
     ${p.fixedMode?`<div class="f"><span class="lbl">${T('Arbeitszeiten pro Tag','Working hours per day')}</span>
     ${[1,2,3,4,5,6,0].filter(d=>p.workdays.includes(d)).map(d=>{const x=schedOf(d);return `<div class="ev pl" style="grid-template-columns:48px 1fr 1fr 64px"><b>${T(DN[d][0],DN[d][1])}</b><input type="time" value="${x.s}" data-sched="${d}" data-k="s"><input type="time" value="${x.e}" data-sched="${d}" data-k="e"><span class="num" style="text-align:end">${fmt(targetWd(d))}</span></div>`}).join('')}
-    <p class="note">${T('Wochensumme laut Plan','Weekly total from schedule')}: <b>${fmt(weekMin())} ${T('Std.','h')}</b>${Math.round((+p.weekly||0)*60)!==weekMin()?' · '+T('Vertrag: '+p.weekly+' Std.','contract: '+p.weekly+' h'):''}</p></div>
+    <span class="lbl" style="margin-top:12px">${T('Sollzeit pro Woche','Weekly target')}</span>
+    ${(()=>{const plan=[1,2,3,4,5,6,0].filter(d=>p.workdays.includes(d)).reduce((a,d)=>{const x=schedOf(d);return a+Math.max(0,toMin(x.e)-toMin(x.s)-(p.breaksPaid?0:planMin()))},0);
+      return `<label class="chk"><input type="radio" name="tf" data-p="targetFrom" value="plan"${p.targetFrom!=='contract'?' checked':''}> <span>${T('Laut Arbeitszeitplan','From the schedule')}: <b>${fmt(plan)} ${T('Std.','h')}</b> <small class="note">${T('(jeder Tag mit seiner eigenen Sollzeit)','(each day with its own target)')}</small></span></label>
+      <label class="chk"><input type="radio" name="tf" data-p="targetFrom" value="contract"${p.targetFrom==='contract'?' checked':''}> <span>${T('Laut Vertrag','From the contract')}: <b>${p.weekly} ${T('Std.','h')}</b> <small class="note">(${fmt(dailyTarget())} ${T('pro Arbeitstag; kürzere Tage ergeben Minusstunden','per working day; shorter days give missing hours')})</small></span></label>`})()}</div>
     <div class="grid2">
     ${fld('tolDay',T('Toleranz pro Tag (± Min.)','Daily tolerance (± min)'),'number','min="0" max="120" inputmode="numeric"')}${fld('tolMonth',T('Verspätung pro Monat toleriert (Min.)','Lateness tolerated per month (min)'),'number','min="0" max="600" inputmode="numeric"')}
-    ${fld('otAfter',T('Überstunden ab (Min. nach Arbeitsende)','Overtime after (min past end time)'),'number','min="0" max="240" inputmode="numeric"')}</div>
+    ${fld('otAfter',T('Überstunden ab (Min. vor Beginn / nach Arbeitsende)','Overtime after (min before start / past end time)'),'number','min="0" max="240" inputmode="numeric"')}</div>
+    <label class="chk"><input type="checkbox" data-p="otEarly"${p.otEarly?' checked':''}> <span>${T('Früheres Kommen als Überstunden zählen (mehr als '+(+p.otAfter||0)+' Min. vor Arbeitsbeginn)','Count early arrival as overtime (more than '+(+p.otAfter||0)+' min before start)')}</span></label>
     <p class="note">${T('Kommen oder Gehen innerhalb von ±'+(+p.tolDay||0)+' Min. um die feste Zeit des Tages wird auf diese Zeit gesetzt. Späteres Kommen oder früheres Gehen wird gesammelt; bis '+fmt(+p.tolMonth||0)+' Std. im Monat wird nichts abgezogen. Überstunden zählen, wenn man mehr als '+(+p.otAfter||0)+' Min. nach dem Arbeitsende des Tages geht, dann ab dem Arbeitsende.','Arriving or leaving within ±'+(+p.tolDay||0)+' min of the day\'s fixed time is set to that time. Later arrival or earlier leaving is collected; up to '+fmt(+p.tolMonth||0)+' h per month nothing is deducted. Overtime counts when leaving more than '+(+p.otAfter||0)+' min after the day\'s end time, then from the end time.')}</p>`:''}
-    <label class="row" style="gap:10px;margin:6px 0${p.fixedMode?';display:none':''}"><input type="checkbox" data-p="roundTarget" style="width:22px;height:22px"${p.roundTarget?' checked':''}> ${T('Auf das Tagessoll ('+fmt(dailyTarget())+' Std.) runden, solange höchstens 1 Std. mehr gearbeitet wurde','Round to the daily target ('+fmt(dailyTarget())+' h) as long as no more than 1 h extra was worked')}</label>
+    <label class="chk"${p.fixedMode?' style="display:none"':''}><input type="checkbox" data-p="roundTarget" style="width:22px;height:22px"${p.roundTarget?' checked':''}> ${T('Auf das Tagessoll ('+fmt(dailyTarget())+' Std.) runden, solange höchstens 1 Std. mehr gearbeitet wurde','Round to the daily target ('+fmt(dailyTarget())+' h) as long as no more than 1 h extra was worked')}</label>
     <p class="note"${p.fixedMode?' hidden':''}>${T('Beispiel: 8:40 Std. anwesend → 8:00 gezählt. 9:20 Std. anwesend → 9:20 gezählt (Grund als Bemerkung eintragen). Die reale Zeit wird immer mit angezeigt.','Example: 8:40 h at work → 8:00 counted. 9:20 h at work → 9:20 counted (add the reason as a note). The actual time is always shown as well.')}</p>
   </section>
   <section class="card">
@@ -613,7 +630,7 @@ function buildXlsx(){
   if(!window.XLSX){toast(T('Excel-Bibliothek nicht geladen','Excel library not loaded'));return null}
   const p=P(),m=month,s=monthStats(m),mid=parseKey(m+'-15');
   const monthName=mid.toLocaleDateString('de-DE',{month:'long',year:'numeric'})+' / '+mid.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
-  const H=['Datum / Date','Tag / Day','Art / Type','Beginn / Start','Pausen / Breaks','Mittag / Lunch','Ende / End','Pausen ges. / Total breaks','Real / Actual','Soll / Target','Gezählt / Counted','+/−','Bemerkung / Note'];
+  const H=['Datum / Date','Tag / Day','Art / Type','Beginn / Start','Pausen / Breaks','Mittag / Lunch','Ende / End','Pausen ges. / Total breaks','Real / Actual','Sollzeit / Target','Gezählt / Counted','Mehr/Minus / Over/under','Bemerkung / Note'];
   const NC=H.length,C={ink:'141210',acc:'269282',band:'16191A',stone:'E7E4DF',alt:'F6F4F1',wk:'EDEAE5',week:'DCEFEB',line:'C9C3BA',mute:'6B655D',white:'FFFFFF',red:'B3261E',green:'1F6B3A'};
   const bd=(c=C.line)=>({style:'thin',color:{rgb:c}}),box={top:bd(),bottom:bd(),left:bd(),right:bd()};
   const font=(o={})=>Object.assign({name:'Calibri',sz:11,color:{rgb:C.ink}},o);
@@ -628,7 +645,7 @@ function buildXlsx(){
   const lab=font({bold:true,color:{rgb:C.mute},sz:10}),val=font({bold:true,sz:11});
   const contract=T(...CONTRACTS[p.contract]).toString();
   const left=[['Mitarbeiter / Employee',fullName(p)],['Personalnr. / Employee no.',p.empNo],['Position / Abteilung',[p.position,p.dept].filter(Boolean).join(' · ')],['Vertrag / Contract',CONTRACTS[p.contract][0]+' / '+CONTRACTS[p.contract][1]+' · '+fmt(weekMin())+' Std./Woche / h per week'],['Vorgesetzte/r / Supervisor',p.supervisor],['Monat / Month',monthName],['Arbeitszeit / Working hours',fixedOn()?schedText(true)+' (±'+(+p.tolDay||0)+' Min. Toleranz / tolerance)':fmt(dailyTarget())+' Std. / h pro Tag / per day'],['Regeln / Rules',fixedOn()?'Überstunden ab '+(+p.otAfter||0)+' Min. nach Arbeitsende / Overtime after '+(+p.otAfter||0)+' min past end time':(p.roundTarget?'Bis '+fmt(+p.roundTol||60)+' Std. Mehrarbeit = Tagessoll / Up to '+fmt(+p.roundTol||60)+' h extra = target':'Tatsächliche Zeit / Actual time')+(p.breaksPaid?', Pausen bezahlt / breaks paid':'')]];
-  const right=[['Soll / Target',fmt(s.soll)],['Gezählt / Counted',fmt(s.ist)],['Differenz / Difference',fmtS(s.diff)],['Überstunden-Saldo / Overtime balance',fmtS(s.bal)],['Urlaub Monat · Rest Jahr / Vacation month · left',s.vac+' · '+s.vacLeft],['Krankheitstage / Sick days',String(s.sick)],['Verspätung + früher gegangen / Late + left early',fixedOn()?fmt(s.late):'–'],['davon toleriert (max. '+fmt(+p.tolMonth||0)+') / tolerated',fixedOn()?fmt(s.forg):'–']];
+  const right=[['Sollzeit / Target hours',fmt(s.soll)],['Gezählt / Counted',fmt(s.ist)],['Mehr-/Minusstunden / Over-/undertime',fmtS(s.diff)],['Überstundenkonto gesamt / Overtime account',fmtS(s.bal)],['Urlaub Monat · übrig / Vacation month · left',s.vac+' · '+s.vacLeft],['Krankheitstage / Sick days',String(s.sick)],['Verspätung + früher gegangen / Late + left early',fixedOn()?fmt(s.late):'–'],['davon toleriert (max. '+fmt(+p.tolMonth||0)+') / tolerated',fixedOn()?fmt(s.forg):'–']];
   for(let i=0;i<left.length;i++){r=blank();const R=rows.length;
     r[0]=cell(left[i][0],{font:lab,alignment:{vertical:'center'}});r[2]=cell(left[i][1]||'',{font:val,alignment:{vertical:'center'}});
     r[7]=cell(right[i][0],{font:lab,alignment:{vertical:'center'}});r[11]=cell(right[i][1],{font:font({bold:true,sz:11,color:{rgb:i===2||i===3?(right[i][1].startsWith('-')?C.red:C.green):C.ink}}),alignment:{horizontal:'right',vertical:'center'}});
@@ -716,11 +733,11 @@ function buildPdf(){
   try{doc.addImage(LOGO,'PNG',10,3.5,32,13)}catch(e){}
   doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text('Arbeitszeitnachweis / Monthly Timesheet',50,12.5);
   const left=[['Mitarbeiter / Employee',fullName(p)],['Personalnr. / Employee no.',p.empNo],['Position / Abteilung',[p.position,p.dept].filter(Boolean).join(' · ')],['Vertrag / Contract',CONTRACTS[p.contract][0]+' / '+CONTRACTS[p.contract][1]+' · '+fmt(weekMin())+' Std./Woche / h per week'],['Vorgesetzte/r / Supervisor',p.supervisor],['Monat / Month',monthName],['Arbeitszeit / Working hours',fixedOn()?schedText(true)+' (±'+(+p.tolDay||0)+' Min. Toleranz / tolerance)':fmt(dailyTarget())+' Std. / h pro Tag / per day'],['Regeln / Rules',fixedOn()?'Überstunden ab '+(+p.otAfter||0)+' Min. nach Arbeitsende / Overtime after '+(+p.otAfter||0)+' min past end time':(p.roundTarget?'Bis '+fmt(+p.roundTol||60)+' Std. Mehrarbeit = Tagessoll / Up to '+fmt(+p.roundTol||60)+' h extra = target':'Tatsächliche Zeit / Actual time')+(p.breaksPaid?', Pausen bezahlt / breaks paid':'')]];
-  const right=[['Soll / Target',fmt(s.soll)],['Gezählt / Counted',fmt(s.ist)],['Differenz / Difference',fmtS(s.diff)],['Überstunden-Saldo / Overtime balance',fmtS(s.bal)],['Urlaub Monat · Rest Jahr / Vacation month · left',s.vac+' · '+s.vacLeft],['Krankheitstage / Sick days',String(s.sick)],['Verspätung + früher gegangen / Late + left early',fixedOn()?fmt(s.late):'–'],['davon toleriert (max. '+fmt(+p.tolMonth||0)+') / tolerated',fixedOn()?fmt(s.forg):'–']];
+  const right=[['Sollzeit / Target hours',fmt(s.soll)],['Gezählt / Counted',fmt(s.ist)],['Mehr-/Minusstunden / Over-/undertime',fmtS(s.diff)],['Überstundenkonto gesamt / Overtime account',fmtS(s.bal)],['Urlaub Monat · übrig / Vacation month · left',s.vac+' · '+s.vacLeft],['Krankheitstage / Sick days',String(s.sick)],['Verspätung + früher gegangen / Late + left early',fixedOn()?fmt(s.late):'–'],['davon toleriert (max. '+fmt(+p.tolMonth||0)+') / tolerated',fixedOn()?fmt(s.forg):'–']];
   doc.setFontSize(8.5);
   left.forEach(([a,b],i)=>{const y=27+i*3.9;doc.setFont('helvetica','bold');doc.setTextColor(...mute);doc.text(a,10,y);doc.setTextColor(...ink);doc.setFontSize(9);doc.text(String(b||''),55,y);doc.setFontSize(8.5)});
   right.forEach(([a,b],i)=>{const y=27+i*3.9;doc.setFont('helvetica','bold');doc.setTextColor(...mute);doc.text(a,180,y);doc.setFontSize(9);doc.setTextColor(...((i===2||i===3)?(b.startsWith('-')?red:green):ink));doc.text(b,W-10,y,{align:'right'});doc.setFontSize(8.5)});
-  const head=[['Datum\nDate','Tag\nDay','Art\nType','Beginn\nStart','Pausen\nBreaks','Mittag\nLunch','Ende\nEnd','Pausen ges.\nTot. breaks','Real\nActual','Soll\nTarget','Gezählt\nCounted','+/-','Bemerkung\nNote']];
+  const head=[['Datum\nDate','Tag\nDay','Art\nType','Beginn\nStart','Pausen\nBreaks','Mittag\nLunch','Ende\nEnd','Pausen ges.\nTot. breaks','Real\nActual','Sollzeit\nTarget','Gezählt\nCounted','Mehr/Minus\nOver/under','Bemerkung\nNote']];
   const body=[],meta=[];let wk=null,a={soll:0,ist:0,gross:0,brk:0};
   const flush=()=>{if(wk===null||(!a.soll&&!a.ist&&!a.gross))return;const d=a.ist-a.soll;
     body.push([{content:'Summe KW '+wk+' / Week '+wk+' total',colSpan:7},fmt(a.brk),fmt(a.gross),fmt(a.soll),fmt(a.ist),fmtS(d),'']);meta.push({week:true,neg:d<0})};
@@ -759,7 +776,7 @@ function buildPdf(){
 async function share(){
   const f=buildPdf();if(!f)return;const p=P(),s=monthStats(month);
   const title=T('Arbeitszeitnachweis ','Timesheet ')+month+' – '+fullName(p);
-  const text=title+'\n'+T('Gezählt','Counted')+': '+fmt(s.ist)+' · '+T('Soll','Target')+': '+fmt(s.soll)+' · '+T('Differenz','Difference')+': '+fmtS(s.diff);
+  const text=title+'\n'+T('Gezählt','Counted')+': '+fmt(s.ist)+' · '+T('Sollzeit','Target')+': '+fmt(s.soll)+' · '+T('Mehr-/Minusstunden','Over-/undertime')+': '+fmtS(s.diff);
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title,text});return}}
   catch(e){if(e&&e.name==='AbortError')return}
   saveFile(f.name,f);toast(T('Teilen nicht möglich – PDF wurde heruntergeladen','Sharing not available – PDF downloaded'));
@@ -801,7 +818,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
   const tn=e.target.closest('[data-tnote]');if(tn){const kk=tn.dataset.tnote,d=D()[kk]||(D()[kk]={date:kk,ev:[],note:''});d.note=tn.value.trim();d.updated=Date.now();save();toast(T('Bemerkung gespeichert','Note saved'));renderToday();return}
-  const pf=e.target.closest('[data-p]');if(pf){setProfile(pf.dataset.p,pf.type==='checkbox'?pf.checked:pf.value);if(pf.type==='checkbox'){renderProfile();return}if(['state','trackFrom','first','last'].includes(pf.dataset.p))renderChrome();if(['fixStart','fixEnd','tolDay','tolMonth','otAfter'].includes(pf.dataset.p))renderProfile();return}
+  const pf=e.target.closest('[data-p]');if(pf){setProfile(pf.dataset.p,pf.type==='checkbox'?pf.checked:pf.value);if(pf.type==='checkbox'){renderProfile();return}if(['state','trackFrom','first','last'].includes(pf.dataset.p))renderChrome();if(['fixStart','fixEnd','tolDay','tolMonth','otAfter','targetFrom','weekly'].includes(pf.dataset.p))renderProfile();return}
   const sc=e.target.closest('[data-sched]');if(sc){const p=P(),d=sc.dataset.sched;p.sched=p.sched||{};p.sched[d]=Object.assign({},schedOf(+d),p.sched[d]||{});p.sched[d][sc.dataset.k]=sc.value;save();renderProfile();return}
   const pl=e.target.closest('[data-pl]');if(pl){const it=P().plan[+pl.dataset.pl],k=e.target.dataset.k;if(it&&k){it[k]=k==='min'?+e.target.value:e.target.value;P().plan.sort((a,b)=>toMin(a.at)-toMin(b.at));save();renderProfile()}}
 });

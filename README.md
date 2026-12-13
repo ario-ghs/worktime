@@ -34,6 +34,7 @@ A simple time-tracking app for Android phones, in German and English. It records
 
 ## Changelog
 
+- **v1.6:** optional: early arrival (more than the set minutes before start) counts as overtime; choice of weekly target in Profile → Calculation: from the schedule (e.g. 38:30 h, each day with its own target) or from the contract (e.g. 40 h, 8:00 per working day); clearer wording: "Target" (Sollzeit), "Over-/undertime" (Mehr-/Minusstunden) and "Overtime account" (Überstundenkonto) replace "Difference" and "Balance", with a short explanation in the month view; the Today screen shows target today, counted today and this week's progress; actual time column also on phones; holidays no longer show 0:00; tidier profile checkboxes; font bundled for offline use
 - **v1.5.1:** Rules page: corrected the explanation of public holidays (no target on a holiday, work on a holiday counts as overtime) and of vacation/sick days (count the day's own target)
 - **v1.5:** working hours per weekday (e.g. Friday or Wednesday until 14:30); daily target, overtime start and weekly total are calculated from the schedule and shown in the profile, Rules page and Excel/PDF header
 - **v1.4:** fixed working hours with daily tolerance (± min), monthly lateness allowance and overtime threshold; counted times, lateness and overtime shown on the Today screen, in the month table, the Rules page and the Excel/PDF timesheet
