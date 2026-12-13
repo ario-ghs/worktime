@@ -16,6 +16,7 @@ A simple time-tracking app for Android phones, in German and English. It records
 - **Daily total:** counted working time and real time at work, shown live and when you finish the day
 - **Counting rules (GST):** breaks are not deducted from working time, and a day is counted as the daily target (8 h) unless you stayed more than 1 hour longer; the real time is always shown next to it. Both rules can be switched off in the profile
 - **Daily note:** a note field on the Today screen, for example the reason for overtime; it appears in the monthly report, Excel and PDF
+- **Rules page:** a "Rules" tab explains in plain German or English how working time is counted (daily target, breaks, rounding, absences, overtime balance, Working Time Act notices), with worked examples; it follows the profile settings automatically
 - **Automatic updates:** the app checks for a new version every day from 10:00 and reloads itself when it is not in use; the version is shown on the Today screen and in the profile
 - **Break plan with reminders:** for example 10:00 break (15 min), 12:00 lunch (30 min), 14:00 break (15 min), with a countdown and a "break is over" notice
 - **Overtime:** target hours from your contract, daily difference and running overtime balance
@@ -32,6 +33,7 @@ A simple time-tracking app for Android phones, in German and English. It records
 
 ## Changelog
 
+- **v1.3:** new "Rules" tab that explains the counting rules with examples and describes the columns of the monthly report
 - **v1.2:** breaks are no longer deducted; days are counted as 8 h unless more than 1 h extra was worked; real time shown next to counted time (Today, Month, Excel, PDF); note field on the Today screen with a reminder to give a reason for overtime; daily automatic update check at 10:00 with version display and a "check for updates now" button
 - **v1.1:** week headers now sit above their days, "forgot to clock out?" reminder only for shifts that started earlier, wider break-plan fields, fixed avatar initials, screenshots in README
 - **v1.0:** MIT License added, unused Excel library removed, first official release
