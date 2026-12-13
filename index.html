@@ -125,12 +125,13 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 
 /* ---------- state ---------- */
 let S={ui:'de',cur:null,users:{}};
+const APP_VER='1.2';
 let view='today',buzzed=new Set(),swReg=null;
 const T=(de,en)=>S.ui==='en'?en:de;
 const LOC=()=>S.ui==='en'?'en-GB':'de-DE';
 const defProfile=()=>({first:'',last:'',photo:'',empNo:'',position:'',dept:'',company:'GST Elektro',supervisor:'',email:'',
   contract:'full',term:'unlimited',startDate:'',weekly:40,workdays:[1,2,3,4,5],vacYear:30,vacCarry:0,otOpen:0,trackFrom:'',
-  state:'HH',remindOut:'18:30',plan:[{at:'10:00',t:'break',min:15},{at:'12:00',t:'lunch',min:30},{at:'14:00',t:'break',min:15}],lastBackup:0});
+  state:'HH',remindOut:'18:30',plan:[{at:'10:00',t:'break',min:15},{at:'12:00',t:'lunch',min:30},{at:'14:00',t:'break',min:15}],lastBackup:0,breaksPaid:true,roundTarget:true,roundTol:60});
 function newUser(first,last){const id=uid();S.users[id]={id,profile:Object.assign(defProfile(),{first:first||'',last:last||'',trackFrom:keyOf(new Date())}),days:{}};return id}
 function load(){
   try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o&&o.users){S=o}}catch(e){}
@@ -202,16 +203,18 @@ function activeKey(){
   if((!ty||!ty.ev||!ty.ev.length)&&n.getHours()<12){const st=calc(y).state;if(st==='work'||st==='break'||st==='lunch')return y}
   return t;
 }
+const realOf=c=>P().breaksPaid?c.gross:c.work;
+const countedOf=(real,target)=>P().roundTarget&&target>0&&real>=target&&real<=target+(+P().roundTol||60)?target:real;
 function dayInfo(k){
   const d=D()[k],today=keyOf(new Date()),c=calc(k),wd=isWorkday(k),target=wd?dailyTarget():0;
   let type=d&&d.type||(d&&d.ev&&d.ev.length?'work':(holName(k)?'hol':''));
   let ist=0,counted=true,missing=false;
   if(type==='vac'||type==='sick'||type==='hol')ist=target;
   else if(type==='comp')ist=0;
-  else if(type==='work'){ist=c.work;if(c.state!=='done'&&(k===today||k===activeKey()))counted=false}
+  else if(type==='work'){ist=countedOf(realOf(c),target);if(c.state!=='done'&&(k===today||k===activeKey()))counted=false}
   else{ if(k>=today)counted=false; else if(wd&&k>=P().trackFrom)missing=true; }
   if(k<P().trackFrom)counted=false;
-  return {k,type,c,wd,target,ist,diff:ist-target,counted,missing,hol:holName(k),note:d&&d.note||''};
+  return {k,type,c,wd,target,ist,real:type==='work'?realOf(c):0,diff:ist-target,counted,missing,hol:holName(k),note:d&&d.note||''};
 }
 function balance(upTo){
   let b=Math.round((+P().otOpen||0)*60),k=P().trackFrom||keyOf(new Date());
@@ -275,10 +278,11 @@ function renderToday(){
     else{const msg=T('Pause vorbei – '+(-left)+' Min. überzogen','Break is over – '+(-left)+' min over');alerts.push(`<div class="alert bad">${msg}</div>`);notify(k+'over'+last.at,msg)}
   }
   if((st==='work'||st==='break'||st==='lunch')&&nowM>=toMin(p.remindOut)&&c.startM!==null&&c.startM<toMin(p.remindOut)){const msg=T('Noch eingestempelt – Feierabend vergessen?','Still clocked in – forgot to clock out?');alerts.push(`<div class="alert info">${msg}</div>`);notify(k+'remind',msg)}
-  if(st==='done')alerts.push(`<div class="alert good">${T('Feierabend! Heute gearbeitet: ','Done! Worked today: ')}<b>${fmt(c.work)}</b> · ${T('Saldo','Balance')} ${fmtS(i.diff)}</div>`);
+  if(st==='done')alerts.push(`<div class="alert good">${T('Feierabend! Heute gezählt: ','Done! Counted today: ')}<b>${fmt(i.ist)}</b> (${T('real','actual')} ${fmt(i.real)}) · ${T('Saldo','Balance')} ${fmtS(i.diff)}</div>`);
   if(now.getDay()===5&&Date.now()-(p.lastBackup||0)>6*864e5)alerts.push(`<div class="alert info">${T('Freitag: Zeit für eine Sicherung.','Friday: time for a backup.')}<br><button class="small" data-act="backup">${T('Sicherung speichern','Save backup')}</button></div>`);
   const w=warnings(k);
   const notifBtn=('Notification' in window)&&Notification.permission!=='granted'?`<div class="row" style="justify-content:center;margin-top:10px"><button class="small" data-act="notif">${Notification.permission==='denied'?T('Benachrichtigungen blockiert – in den Einstellungen erlauben','Notifications blocked – allow in settings'):T('Benachrichtigungen aktivieren','Turn on notifications')}</button></div>`:'';
+  const cnt=i.type==='work'?i.ist:c.work,overNote=i.type==='work'&&i.real>i.target+(+P().roundTol||60)&&i.target>0&&!i.note;
   $('view').innerHTML=`
   <p class="sync">${T('Auf diesem Handy gespeichert','Saved on this phone')}${k!==t?' · '+T('Nachtschicht von gestern','Night shift from yesterday'):''}</p>
   <section class="card">
@@ -302,22 +306,25 @@ function renderToday(){
   </section>
   <section class="card">
     <h2>${k===t?T('Heute','Today'):T('Gestern (Nachtschicht)','Yesterday (night shift)')}</h2>
-    <div class="total"><span>${T('Heute gearbeitet (netto)','Worked today (net)')}</span><b>${T(Math.floor(c.work/60)+' Std. '+Math.round(c.work%60)+' Min.',Math.floor(c.work/60)+' h '+Math.round(c.work%60)+' min')}</b><span>${T('Anwesend','At work')} ${fmt(c.gross)} · ${T('Pausen','Breaks')} ${fmt(c.brk+c.lunch)}</span></div>
+    <div class="total"><span>${T('Gezählte Arbeitszeit','Counted working time')}</span><b>${T(Math.floor(cnt/60)+' Std. '+Math.round(cnt%60)+' Min.',Math.floor(cnt/60)+' h '+Math.round(cnt%60)+' min')}</b><span>${T('Real','Actual')} ${fmt(i.real||c.work)} · ${T('Pausen','Breaks')} ${fmt(c.brk+c.lunch)}${P().breaksPaid?' ('+T('nicht abgezogen','not deducted')+')':''}${P().roundTarget&&i.ist!==i.real&&i.type==='work'?' · '+T('auf Soll gerundet','rounded to target'):''}</span></div>
     <ul class="tl">${evs.length?evs.map(e=>`<li><span>${evName(e.t)}</span><span class="t">${e.at}${e.nd?' (+1)':''}</span></li>`).join(''):`<li style="color:var(--mute)">${T('Noch nichts erfasst.','Nothing recorded yet.')}</li>`}</ul>
     ${w.length?`<ul class="warns">${w.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+    ${overNote?`<div class="alert">${T('Mehr als '+fmt(+P().roundTol||60)+' Std. über dem Soll – bitte den Grund als Bemerkung eintragen.','More than '+fmt(+P().roundTol||60)+' h over target – please add the reason as a note.')}</div>`:''}
+    <div class="f" style="margin-top:12px"><label for="t-note">${T('Bemerkung (z. B. Grund für Überstunden, erscheint im Bericht)','Note (e.g. reason for overtime, shown in the report)')}</label><input id="t-note" data-tnote="${k}" value="${esc(i.note)}" placeholder="${T('z. B. Kundentermin, Notdienst …','e.g. customer appointment, emergency call …')}"></div>
     <div class="sum">
       <div><b>${fmt(i.target)}</b><span>${T('Soll','Target')}</span></div>
       <div><b class="${i.diff>=0?'pos':'neg'}">${fmtS(i.type==='work'||i.type?i.diff:0)}</b><span>${T('Differenz','Difference')}</span></div>
       <div><b class="${balance(t)>=0?'pos':'neg'}">${fmtS(balance(t))}</b><span>${T('Überstunden-Saldo','Overtime balance')}</span></div>
     </div>
-  </section>`;
+  </section>
+  <p class="note" style="text-align:center">${T('Version','Version')} ${APP_VER}</p>`;
 }
 function punch(type){
   const k=activeKey(),t=keyOf(new Date()),now=new Date();
   const d=D()[k]||(D()[k]={date:k,ev:[],note:''});
   const e={t:type,at:hm(now)};if(k!==t)e.nd=true;
   d.ev.push(e);if(!d.type)d.type='work';d.updated=Date.now();save();
-  if(type==='out'){const c=calc(k),i=dayInfo(k);const msg=T('Feierabend! Heute gearbeitet: '+fmt(c.work)+' Std. ('+fmtS(i.diff)+')','Done! Worked today: '+fmt(c.work)+' h ('+fmtS(i.diff)+')');toast(msg);notify(k+'out'+e.at,msg)}
+  if(type==='out'){const c=calc(k),i=dayInfo(k);const msg=T('Feierabend! Heute gezählt: '+fmt(i.ist)+' Std. (real '+fmt(i.real)+', '+fmtS(i.diff)+')','Done! Counted today: '+fmt(i.ist)+' h (actual '+fmt(i.real)+', '+fmtS(i.diff)+')');toast(msg);notify(k+'out'+e.at,msg)}
   else toast(evName(type)+' — '+e.at);
   render();
 }
@@ -334,18 +341,18 @@ function monthStats(m){
 }
 function renderMonth(){
   const s=monthStats(month),groups=[];
-  for(const r of s.rows){const w=isoWeek(r.k);let g=groups[groups.length-1];if(!g||g.w!==w){g={w,rows:[],soll:0,ist:0};groups.push(g)}g.rows.push(r);if(r.counted){g.soll+=r.target;g.ist+=r.ist}}
+  for(const r of s.rows){const w=isoWeek(r.k);let g=groups[groups.length-1];if(!g||g.w!==w){g={w,rows:[],soll:0,ist:0};groups.push(g)}g.rows.push(r);g.real=(g.real||0)+(r.real||0);if(r.counted){g.soll+=r.target;g.ist+=r.ist}}
   let html='';
   for(const g of groups){
     const has=g.soll||g.ist,d=g.ist-g.soll;
-    html+=`<tr class="wk"><td colspan="2">${T('KW','Week')} ${g.w}</td><td class="num hide-s">${has?fmt(g.soll):''}</td><td class="num">${has?fmt(g.ist):''}</td><td class="num ${d>=0?'pos':'neg'}">${has?fmtS(d):''}</td></tr>`;
+    html+=`<tr class="wk"><td colspan="2">${T('KW','Week')} ${g.w}</td><td class="num hide-s">${has?fmt(g.soll):''}</td><td class="num hide-s">${g.real?fmt(g.real):''}</td><td class="num">${has?fmt(g.ist):''}</td><td class="num ${d>=0?'pos':'neg'}">${has?fmtS(d):''}</td></tr>`;
     for(const r of g.rows){
       const dt=parseKey(r.k),we=!r.wd;
       const badge=r.missing?`<span class="badge miss">${T('fehlt','missing')}</span>`:r.type&&r.type!=='work'?`<span class="badge">${typeName(r.type)}</span>`:'';
       const warn=warnings(r.k).length?' ⚠':'';
       html+=`<tr class="d${we?' we':''}" data-act="edit" data-d="${r.k}"><td>${dt.toLocaleDateString(LOC(),{weekday:'short',day:'2-digit',month:'2-digit'})}</td>
-        <td>${r.type==='work'&&r.c.start?r.c.start+'–'+(r.c.end||'…'):''} ${badge}${warn}</td>
-        <td class="num hide-s">${r.target?fmt(r.target):''}</td><td class="num"><b>${r.type||r.missing?fmt(r.ist):''}</b></td>
+        <td>${r.type==='work'&&r.c.start?r.c.start+'–'+(r.c.end||'…'):''} ${badge}${warn}${r.note?` <span class="badge" title="${esc(r.note)}">${T('Notiz','Note')}</span>`:''}</td>
+        <td class="num hide-s">${r.target?fmt(r.target):''}</td><td class="num hide-s">${r.real?fmt(r.real):''}</td><td class="num"><b>${r.type||r.missing?fmt(r.ist):''}</b></td>
         <td class="num ${r.diff>=0?'pos':'neg'}">${r.counted&&(r.type||r.missing||r.target)&&(r.diff!==0)?fmtS(r.diff):''}</td></tr>`;
     }
   }
@@ -353,7 +360,7 @@ function renderMonth(){
   <section class="card">
     <div class="row between"><h2 style="margin:0">${T('Monatsbericht','Monthly report')}</h2><input type="month" id="month" value="${month}" style="width:auto"></div>
     <div class="kpi" style="margin-top:12px">
-      <div><b>${fmt(s.ist)}</b><span>${T('Ist','Actual')}</span></div>
+      <div><b>${fmt(s.ist)}</b><span>${T('Gezählt','Counted')}</span></div>
       <div><b>${fmt(s.soll)}</b><span>${T('Soll','Target')}</span></div>
       <div><b class="${s.diff>=0?'pos':'neg'}">${fmtS(s.diff)}</b><span>${T('Differenz','Difference')}</span></div>
       <div><b class="${s.bal>=0?'pos':'neg'}">${fmtS(s.bal)}</b><span>${T('Saldo gesamt','Total balance')}</span></div>
@@ -362,7 +369,7 @@ function renderMonth(){
     </div>
     ${s.miss?`<div class="alert bad">${T(s.miss+' Arbeitstag(e) ohne Eintrag – bitte nachtragen','Missing entries on '+s.miss+' workday(s) – please fill in')}</div>`:''}
     <div style="overflow-x:auto;margin-top:10px"><table>
-      <thead><tr><th>${T('Tag','Day')}</th><th>${T('Zeit','Time')}</th><th class="num hide-s">${T('Soll','Target')}</th><th class="num">${T('Ist','Actual')}</th><th class="num">+/−</th></tr></thead>
+      <thead><tr><th>${T('Tag','Day')}</th><th>${T('Zeit','Time')}</th><th class="num hide-s">${T('Soll','Target')}</th><th class="num hide-s">${T('Real','Actual')}</th><th class="num">${T('Gezählt','Counted')}</th><th class="num">+/−</th></tr></thead>
       <tbody>${html}</tbody></table></div>
     <p class="note">${T('Tag antippen zum Bearbeiten: Zeiten, Urlaub, Krank, Freizeitausgleich, Bemerkung.','Tap a day to edit: times, vacation, sick, time off in lieu, note.')}</p>
   </section>
@@ -448,6 +455,12 @@ function renderProfile(){
     ${sel('state',T('Bundesland (Feiertage)','State (public holidays)'),STATES)}${fld('remindOut',T('Erinnerung „Feierabend vergessen?“ ab','"Forgot to clock out?" reminder at'),'time')}</div>
   </section>
   <section class="card">
+    <h2>${T('Berechnung','Calculation')}</h2>
+    <label class="row" style="gap:10px;margin:6px 0"><input type="checkbox" data-p="breaksPaid" style="width:22px;height:22px"${p.breaksPaid?' checked':''}> ${T('Pausen nicht von der Arbeitszeit abziehen','Do not deduct breaks from working time')}</label>
+    <label class="row" style="gap:10px;margin:6px 0"><input type="checkbox" data-p="roundTarget" style="width:22px;height:22px"${p.roundTarget?' checked':''}> ${T('Auf das Tagessoll ('+fmt(dailyTarget())+' Std.) runden, solange höchstens 1 Std. mehr gearbeitet wurde','Round to the daily target ('+fmt(dailyTarget())+' h) as long as no more than 1 h extra was worked')}</label>
+    <p class="note">${T('Beispiel: 8:40 Std. anwesend → 8:00 gezählt. 9:20 Std. anwesend → 9:20 gezählt (Grund als Bemerkung eintragen). Die reale Zeit wird immer mit angezeigt.','Example: 8:40 h at work → 8:00 counted. 9:20 h at work → 9:20 counted (add the reason as a note). The actual time is always shown as well.')}</p>
+  </section>
+  <section class="card">
     <h2>${T('Pausenplan','Break plan')}</h2>
     <div id="plan">${p.plan.map((pl,i)=>`<div class="ev pl" data-pl="${i}"><input type="time" value="${pl.at}" data-k="at"><select data-k="t"><option value="break"${pl.t==='break'?' selected':''}>${T('Pause','Break')}</option><option value="lunch"${pl.t==='lunch'?' selected':''}>${T('Mittag','Lunch')}</option></select><input type="number" min="5" max="120" value="${pl.min}" data-k="min" aria-label="min"><button class="small danger" data-act="plandel" data-i="${i}">✕</button></div>`).join('')}</div>
     <button class="small" data-act="planadd">+ ${T('Pause','Break')}</button>
@@ -458,6 +471,12 @@ function renderProfile(){
     <div class="row between" style="margin-top:12px"><button class="small primary" data-act="newuser">+ ${T('Neuen Benutzer anlegen','Create new user')}</button>
     ${Object.keys(S.users).length>1?`<button class="small danger" data-act="deluser">${T('Diesen Benutzer löschen','Delete this user')}</button>`:''}</div>
     <p class="note">${T('Jeder Benutzer hat eigene Zeiten, eigenes Profil und eigene Excel-Berichte.','Each user has their own times, profile and Excel reports.')}</p>
+  </section>
+  <section class="card">
+    <h2>${T('Version und Updates','Version and updates')}</h2>
+    <p>${T('Installierte Version','Installed version')}: <b>${APP_VER}</b></p>
+    <p class="note">${T('Die App sucht jeden Tag ab 10:00 Uhr nach einer neuen Version und lädt sie automatisch, wenn sie gerade nicht benutzt wird.','The app checks for a new version every day from 10:00 and loads it automatically while it is not in use.')}</p>
+    <button class="small" data-act="checkupd">${T('Jetzt nach Updates suchen','Check for updates now')}</button>
   </section>`;
   $('p-photo').onchange=uploadPhoto;
 }
@@ -482,7 +501,7 @@ function buildXlsx(){
   if(!window.XLSX){toast(T('Excel-Bibliothek nicht geladen','Excel library not loaded'));return null}
   const p=P(),m=month,s=monthStats(m),mid=parseKey(m+'-15');
   const monthName=mid.toLocaleDateString('de-DE',{month:'long',year:'numeric'})+' / '+mid.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
-  const H=['Datum / Date','Tag / Day','Art / Type','Beginn / Start','Pausen / Breaks','Mittag / Lunch','Ende / End','Pausen ges. / Total breaks','Anwesenheit / At work','Soll / Target','Ist / Actual','+/−','Bemerkung / Note'];
+  const H=['Datum / Date','Tag / Day','Art / Type','Beginn / Start','Pausen / Breaks','Mittag / Lunch','Ende / End','Pausen ges. / Total breaks','Real / Actual','Soll / Target','Gezählt / Counted','+/−','Bemerkung / Note'];
   const NC=H.length,C={ink:'141210',acc:'269282',band:'16191A',stone:'E7E4DF',alt:'F6F4F1',wk:'EDEAE5',week:'DCEFEB',line:'C9C3BA',mute:'6B655D',white:'FFFFFF',red:'B3261E',green:'1F6B3A'};
   const bd=(c=C.line)=>({style:'thin',color:{rgb:c}}),box={top:bd(),bottom:bd(),left:bd(),right:bd()};
   const font=(o={})=>Object.assign({name:'Calibri',sz:11,color:{rgb:C.ink}},o);
@@ -497,7 +516,7 @@ function buildXlsx(){
   const lab=font({bold:true,color:{rgb:C.mute},sz:10}),val=font({bold:true,sz:11});
   const contract=T(...CONTRACTS[p.contract]).toString();
   const left=[['Mitarbeiter / Employee',fullName(p)],['Personalnr. / Employee no.',p.empNo],['Position / Abteilung',[p.position,p.dept].filter(Boolean).join(' · ')],['Vertrag / Contract',CONTRACTS[p.contract][0]+' / '+CONTRACTS[p.contract][1]+' · '+p.weekly+' Std./Woche'],['Vorgesetzte/r / Supervisor',p.supervisor],['Monat / Month',monthName]];
-  const right=[['Soll / Target',fmt(s.soll)],['Ist / Actual',fmt(s.ist)],['Differenz / Difference',fmtS(s.diff)],['Überstunden-Saldo / Overtime balance',fmtS(s.bal)],['Urlaub Monat · Rest Jahr / Vacation month · left',s.vac+' · '+s.vacLeft],['Krankheitstage / Sick days',String(s.sick)]];
+  const right=[['Soll / Target',fmt(s.soll)],['Gezählt / Counted',fmt(s.ist)],['Differenz / Difference',fmtS(s.diff)],['Überstunden-Saldo / Overtime balance',fmtS(s.bal)],['Urlaub Monat · Rest Jahr / Vacation month · left',s.vac+' · '+s.vacLeft],['Krankheitstage / Sick days',String(s.sick)]];
   for(let i=0;i<left.length;i++){r=blank();const R=rows.length;
     r[0]=cell(left[i][0],{font:lab,alignment:{vertical:'center'}});r[2]=cell(left[i][1]||'',{font:val,alignment:{vertical:'center'}});
     r[7]=cell(right[i][0],{font:lab,alignment:{vertical:'center'}});r[11]=cell(right[i][1],{font:font({bold:true,sz:11,color:{rgb:i===2||i===3?(right[i][1].startsWith('-')?C.red:C.green):C.ink}}),alignment:{horizontal:'right',vertical:'center'}});
@@ -585,11 +604,11 @@ function buildPdf(){
   try{doc.addImage(LOGO,'PNG',10,3.5,32,13)}catch(e){}
   doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text('Arbeitszeitnachweis / Monthly Timesheet',50,12.5);
   const left=[['Mitarbeiter / Employee',fullName(p)],['Personalnr. / Employee no.',p.empNo],['Position / Abteilung',[p.position,p.dept].filter(Boolean).join(' · ')],['Vertrag / Contract',CONTRACTS[p.contract][0]+' / '+CONTRACTS[p.contract][1]+' · '+p.weekly+' Std./Woche'],['Vorgesetzte/r / Supervisor',p.supervisor],['Monat / Month',monthName]];
-  const right=[['Soll / Target',fmt(s.soll)],['Ist / Actual',fmt(s.ist)],['Differenz / Difference',fmtS(s.diff)],['Überstunden-Saldo / Overtime balance',fmtS(s.bal)],['Urlaub Monat · Rest Jahr / Vacation month · left',s.vac+' · '+s.vacLeft],['Krankheitstage / Sick days',String(s.sick)]];
+  const right=[['Soll / Target',fmt(s.soll)],['Gezählt / Counted',fmt(s.ist)],['Differenz / Difference',fmtS(s.diff)],['Überstunden-Saldo / Overtime balance',fmtS(s.bal)],['Urlaub Monat · Rest Jahr / Vacation month · left',s.vac+' · '+s.vacLeft],['Krankheitstage / Sick days',String(s.sick)]];
   doc.setFontSize(8.5);
   left.forEach(([a,b],i)=>{const y=27+i*3.9;doc.setFont('helvetica','bold');doc.setTextColor(...mute);doc.text(a,10,y);doc.setTextColor(...ink);doc.setFontSize(9);doc.text(String(b||''),55,y);doc.setFontSize(8.5)});
   right.forEach(([a,b],i)=>{const y=27+i*3.9;doc.setFont('helvetica','bold');doc.setTextColor(...mute);doc.text(a,180,y);doc.setFontSize(9);doc.setTextColor(...((i===2||i===3)?(b.startsWith('-')?red:green):ink));doc.text(b,W-10,y,{align:'right'});doc.setFontSize(8.5)});
-  const head=[['Datum\nDate','Tag\nDay','Art\nType','Beginn\nStart','Pausen\nBreaks','Mittag\nLunch','Ende\nEnd','Pausen ges.\nTot. breaks','Anwesenheit\nAt work','Soll\nTarget','Ist\nActual','+/-','Bemerkung\nNote']];
+  const head=[['Datum\nDate','Tag\nDay','Art\nType','Beginn\nStart','Pausen\nBreaks','Mittag\nLunch','Ende\nEnd','Pausen ges.\nTot. breaks','Real\nActual','Soll\nTarget','Gezählt\nCounted','+/-','Bemerkung\nNote']];
   const body=[],meta=[];let wk=null,a={soll:0,ist:0,gross:0,brk:0};
   const flush=()=>{if(wk===null||(!a.soll&&!a.ist&&!a.gross))return;const d=a.ist-a.soll;
     body.push([{content:'Summe KW '+wk+' / Week '+wk+' total',colSpan:7},fmt(a.brk),fmt(a.gross),fmt(a.soll),fmt(a.ist),fmtS(d),'']);meta.push({week:true,neg:d<0})};
@@ -628,7 +647,7 @@ function buildPdf(){
 async function share(){
   const f=buildPdf();if(!f)return;const p=P(),s=monthStats(month);
   const title=T('Arbeitszeitnachweis ','Timesheet ')+month+' – '+fullName(p);
-  const text=title+'\n'+T('Ist','Actual')+': '+fmt(s.ist)+' · '+T('Soll','Target')+': '+fmt(s.soll)+' · '+T('Differenz','Difference')+': '+fmtS(s.diff);
+  const text=title+'\n'+T('Gezählt','Counted')+': '+fmt(s.ist)+' · '+T('Soll','Target')+': '+fmt(s.soll)+' · '+T('Differenz','Difference')+': '+fmtS(s.diff);
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title,text});return}}
   catch(e){if(e&&e.name==='AbortError')return}
   saveFile(f.name,f);toast(T('Teilen nicht möglich – PDF wurde heruntergeladen','Sharing not available – PDF downloaded'));
@@ -654,6 +673,7 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('[data-act]');if(!a)return;
   const act=a.dataset.act;
   if(act==='edit')openEditor(a.dataset.d);
+  else if(act==='checkupd'){checkUpdate().then(v=>{if(v){toast(T('Neue Version '+v+' wird geladen …','Loading new version '+v+' …'));setTimeout(()=>location.reload(),1500)}else toast(T('Die App ist aktuell (Version '+APP_VER+').','The app is up to date (version '+APP_VER+').'))})}
   else if(act==='undo'){const k=activeKey(),d=D()[k];if(!d||!d.ev.length)return;const last=sorted(d.ev).pop();d.ev.splice(d.ev.indexOf(last),1);d.updated=Date.now();if(!d.ev.length&&!d.note)delete D()[k];save();render();toast(T('Letzter Eintrag entfernt','Last entry removed'))}
   else if(act==='notif'){(async()=>{try{await Notification.requestPermission()}catch(err){}render()})()}
   else if(act==='backup')backup();
@@ -668,16 +688,32 @@ document.addEventListener('click',e=>{
     delete S.users[S.cur];S.cur=Object.keys(S.users)[0];save();render();toast(T('Benutzer gelöscht','User deleted'))}
 });
 document.addEventListener('change',e=>{
-  const pf=e.target.closest('[data-p]');if(pf){setProfile(pf.dataset.p,pf.value);if(['state','trackFrom','first','last'].includes(pf.dataset.p))renderChrome();return}
+  const tn=e.target.closest('[data-tnote]');if(tn){const kk=tn.dataset.tnote,d=D()[kk]||(D()[kk]={date:kk,ev:[],note:''});d.note=tn.value.trim();d.updated=Date.now();save();toast(T('Bemerkung gespeichert','Note saved'));renderToday();return}
+  const pf=e.target.closest('[data-p]');if(pf){setProfile(pf.dataset.p,pf.type==='checkbox'?pf.checked:pf.value);if(pf.type==='checkbox'){renderProfile();return}if(['state','trackFrom','first','last'].includes(pf.dataset.p))renderChrome();return}
   const pl=e.target.closest('[data-pl]');if(pl){const it=P().plan[+pl.dataset.pl],k=e.target.dataset.k;if(it&&k){it[k]=k==='min'?+e.target.value:e.target.value;P().plan.sort((a,b)=>toMin(a.at)-toMin(b.at));save();renderProfile()}}
 });
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))closeDlg()});
 
 load();$('logo').src=LOGO;
 if(U())render();else{renderChrome();renderWelcome()}
-setInterval(()=>{if(U()&&view==='today'&&!$('dlg').classList.contains('on'))renderToday()},15000);
+setInterval(()=>{if(U()&&view==='today'&&!$('dlg').classList.contains('on')&&!(document.activeElement&&document.activeElement.id==='t-note'))renderToday()},15000);
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{})}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r}).catch(()=>{})}
+/* ---------- daily update check (10:00) ---------- */
+let newVer=null,lastUse=Date.now();
+['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{lastUse=Date.now()},{capture:true,passive:true}));
+async function checkUpdate(){if(location.protocol!=='https:')return null;
+  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();
+    if(new Date().getHours()>=10)localStorage.setItem('wt-lastcheck',keyOf(new Date()));if(swReg)swReg.update().catch(()=>{});
+    if(j&&j.v&&j.v!==APP_VER){newVer=j.v;return j.v}}catch(e){}return null}
+function applyUpdate(){const k='wt-reload-'+newVer;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');
+  toast(T('Neue Version '+newVer+' wird geladen …','Loading new version '+newVer+' …'));setTimeout(()=>location.reload(),1500)}
+function updateTick(){
+  if(new Date().getHours()>=10&&localStorage.getItem('wt-lastcheck')!==keyOf(new Date()))checkUpdate();
+  const typing=document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
+  if(newVer&&!$('dlg').classList.contains('on')&&!typing&&Date.now()-lastUse>60000)applyUpdate()}
+checkUpdate();setInterval(updateTick,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastUse=Date.now();updateTick()}});
 }
 </script>
 </body>
