@@ -34,6 +34,7 @@ A simple time-tracking app for Android phones, in German and English. It records
 
 ## Changelog
 
+- **v1.5.1:** Rules page: corrected the explanation of public holidays (no target on a holiday, work on a holiday counts as overtime) and of vacation/sick days (count the day's own target)
 - **v1.5:** working hours per weekday (e.g. Friday or Wednesday until 14:30); daily target, overtime start and weekly total are calculated from the schedule and shown in the profile, Rules page and Excel/PDF header
 - **v1.4:** fixed working hours with daily tolerance (± min), monthly lateness allowance and overtime threshold; counted times, lateness and overtime shown on the Today screen, in the month table, the Rules page and the Excel/PDF timesheet
 - **v1.3:** new "Rules" tab that explains the counting rules with examples and describes the columns of the monthly report
