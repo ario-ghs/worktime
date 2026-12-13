@@ -14,7 +14,8 @@ A simple time-tracking app for Android phones, in German and English. It records
 
 - **Clock in / out with one tap:** clock in, start break, start lunch, back to work, finish & go home
 - **Daily total:** counted working time and real time at work, shown live and when you finish the day
-- **Counting rules (GST):** breaks are not deducted from working time, and a day is counted as the daily target (8 h) unless you stayed more than 1 hour longer; the real time is always shown next to it. Both rules can be switched off in the profile
+- **Fixed hours with tolerance (GST):** set start and end time (e.g. 08:00–16:00) and a daily tolerance (± minutes). Arriving or leaving inside the tolerance counts as the fixed time; later arrival or earlier leaving is collected, and up to a monthly allowance (e.g. 60 min) nothing is deducted. Overtime counts from the end time once you stay longer than a set number of minutes (e.g. 30). The report header shows the hours, tolerance, overtime rule and the month's lateness, and each day lists late arrival, early leaving or overtime automatically
+- **Counting rules (GST, alternative):** breaks are not deducted from working time, and a day is counted as the daily target (8 h) unless you stayed more than 1 hour longer; the real time is always shown next to it. Both rules can be switched off in the profile
 - **Daily note:** a note field on the Today screen, for example the reason for overtime; it appears in the monthly report, Excel and PDF
 - **Rules page:** a "Rules" tab explains in plain German or English how working time is counted (daily target, breaks, rounding, absences, overtime balance, Working Time Act notices), with worked examples; it follows the profile settings automatically
 - **Automatic updates:** the app checks for a new version every day from 10:00 and reloads itself when it is not in use; the version is shown on the Today screen and in the profile
@@ -33,6 +34,7 @@ A simple time-tracking app for Android phones, in German and English. It records
 
 ## Changelog
 
+- **v1.4:** fixed working hours with daily tolerance (± min), monthly lateness allowance and overtime threshold; counted times, lateness and overtime shown on the Today screen, in the month table, the Rules page and the Excel/PDF timesheet
 - **v1.3:** new "Rules" tab that explains the counting rules with examples and describes the columns of the monthly report
 - **v1.2:** breaks are no longer deducted; days are counted as 8 h unless more than 1 h extra was worked; real time shown next to counted time (Today, Month, Excel, PDF); note field on the Today screen with a reminder to give a reason for overtime; daily automatic update check at 10:00 with version display and a "check for updates now" button
 - **v1.1:** week headers now sit above their days, "forgot to clock out?" reminder only for shifts that started earlier, wider break-plan fields, fixed avatar initials, screenshots in README
