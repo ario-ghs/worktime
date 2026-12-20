@@ -27,6 +27,7 @@ A simple time-tracking app for Android phones, in German and English. It records
 - **Working Time Act checks (ArbZG):** notices for short breaks, more than 10 hours a day and less than 11 hours rest, shown on the day page
 - **Reminders:** "forgot to clock out?" in the evening, a prompt to fix the previous day, and a weekly backup reminder
 - **Night shifts:** shifts that run past midnight are counted correctly
+- **Your company logo:** upload it in Profile; it is shown in the app header and on the Excel and PDF timesheets and stays on your device (a neutral logo is used until then)
 - **User profiles:** photo, employee number, position, department, contract and vacation days; several users on one phone, each with their own data
 - **Excel and PDF timesheet:** bilingual German/English with company logo, monthly summary, weekly totals, a list of all applications with status, and signature fields, set up for A4 landscape
 - **Send to supervisor:** share the PDF directly through email, WhatsApp or any other app. The Excel file is saved to Downloads
@@ -34,6 +35,7 @@ A simple time-tracking app for Android phones, in German and English. It records
 
 ## Changelog
 
+- **v1.8:** neutral default logo and icons; upload your own company logo in Profile (shown in the header, Excel and PDF; stays on your device); the company name field now starts empty
 - **v1.7:** new rules: each day counted on its own; float window for arriving and leaving (default 30 min, flexitime or tolerance); missing time (late, left early, too short) is covered on the day with vacation hours, boss approval (with reason) or sick time, otherwise it is unpaid (a monthly grace of 2 h for open missing time from arriving/leaving is shown only in the monthly report, Excel and PDF; adjustable in the profile); overtime only counts through a request (from–to, reason) approved by the boss; tapping a day opens a day page with clock-in/out and its applications; leave (vacation / boss approval / sick, part of the day or whole day) and overtime are separate application forms with status submitted / approved; new whole-day types "Off with boss approval" and "Unpaid" (time off in lieu removed); overtime account and monthly lateness allowance removed; monthly report: target whole month, counted so far, still to work, open missing time, approved overtime, sick, vacation this month and vacation account from 1 January (days + hours); PDF/Excel get a separate list of approvals for the boss to sign; Rules page rewritten; the average daily target from contract hours (e.g. 7:42) and the rounding option are removed – targets come only from the working hours per weekday
 - **v1.6:** optional: early arrival (more than the set minutes before start) counts as overtime; choice of weekly target in Profile → Calculation: from the schedule (e.g. 38:30 h, each day with its own target) or from the contract (e.g. 40 h, 8:00 per working day); clearer wording: "Target" (Sollzeit), "Over-/undertime" (Mehr-/Minusstunden) and "Overtime account" (Überstundenkonto) replace "Difference" and "Balance", with a short explanation in the month view; the Today screen shows target today, counted today and this week's progress; actual time column also on phones; holidays no longer show 0:00; tidier profile checkboxes; font bundled for offline use
 - **v1.5.1:** Rules page: corrected the explanation of public holidays (no target on a holiday, work on a holiday counts as overtime) and of vacation/sick days (count the day's own target)
@@ -46,7 +48,7 @@ A simple time-tracking app for Android phones, in German and English. It records
 - **New address:** repository renamed to `worktime`, app moved to https://ario-ghs.github.io/worktime/
 - **PDF sharing:** "Send to supervisor" now shares a PDF timesheet; new "Download PDF" button
 - **Profiles and more:** user profiles with photo and contract, overtime, absences and holidays, ArbZG warnings, reminders, weekly totals, night shifts, backup reminder
-- **Branding:** GST logo and colors in the app and the Excel file
+- **Branding:** company logo and colors in the app and the Excel file
 - **First version:** clock in/out, break plan, daily total, monthly Excel export
 
 ## Install on Android
@@ -91,7 +93,7 @@ All data is stored **only on your phone**. Nothing is sent to a server, and noth
 
 ## License
 
-Released under the [MIT License](LICENSE). The GST logo belongs to its owner and is not covered by this license.
+Released under the [MIT License](LICENSE). A company logo you upload stays on your device and is not part of this repository.
 
 ---
 
