@@ -69,6 +69,13 @@ All data is stored **only on your phone**. Nothing is sent to a server, and noth
 - Android only lets web apps share certain file types (such as PDF) through the share menu, not Excel files. That is why the app shares a PDF and saves the Excel file to Downloads.
 - The Working Time Act warnings are a guide only and are not legal advice.
 
+## Tech
+
+- Single-file HTML/CSS/JavaScript, no framework, no backend
+- `localStorage` for data; service worker for offline use; installable PWA
+- [xlsx-js-style](https://github.com/gitbrent/xlsx-js-style) for Excel export, [jsPDF](https://github.com/parallax/jsPDF) + AutoTable for PDF
+- Rules engine for German working-time law (ArbZG) notices, public holidays per state, night shifts and flexitime windows
+
 ## Files
 
 | File | Purpose |
@@ -85,3 +92,7 @@ All data is stored **only on your phone**. Nothing is sent to a server, and noth
 ## License
 
 Released under the [MIT License](LICENSE). The GST logo belongs to its owner and is not covered by this license.
+
+---
+
+Built by **Ario Samani** · [GitHub](https://github.com/ario-ghs) · [LinkedIn](https://www.linkedin.com/in/ario-gholipour-samani)
